@@ -45,10 +45,6 @@ export function InviteMemberDialog({ children }: InviteMemberDialogProps) {
 
 	const { slug: organizationSlug } = useParams<{ slug: string }>()
 
-	if (!organizationSlug) {
-		throw new Error('Organization slug is missing')
-	}
-
 	const {
 		control,
 		register,
@@ -71,6 +67,12 @@ export function InviteMemberDialog({ children }: InviteMemberDialogProps) {
 	} = usePostApiOrganizationsOrganizationslugInvites()
 
 	async function handleSendInvite({ email, role }: InviteFormType) {
+		if (!organizationSlug) {
+			toast.error('Organization not found.')
+
+			return
+		}
+
 		await inviteMember({ organizationSlug, data: { email, role } })
 
 		if (isSuccess) {

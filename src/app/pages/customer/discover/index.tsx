@@ -1,30 +1,67 @@
-import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import z from 'zod'
+import { type GetApiCourtsNearby200, useGetApiCourts, useGetApiCourtsNearby } from '@/api/generated'
 import { DiscoverCourtCard } from '@/components/discover-court-card'
 import { PageTitle } from '@/components/page-title'
 import { Pagination } from '@/components/pagination'
-import { getCourts } from '@/mocks/courts'
-import type { Court } from '@/types/court'
 import { DiscoverCourtFilters } from './components/discover-court-filters'
 
-const mock = getCourts()
+const LIMIT_PER_PAGE = 8
 
 export function DiscoverPage() {
-	const [courts, setCourts] = useState<Court[]>(mock)
+	const [searchParams, setSearchParams] = useSearchParams()
 
-	const [searchParams, _] = useSearchParams()
+	const courtName = searchParams.get('name') ?? undefined
+	const courtAddress = searchParams.get('address') ?? undefined
 
-	useEffect(() => {
-		const name = searchParams.get('name')
+	const latitude = searchParams.get('latitude')
+	const longitude = searchParams.get('longitude')
 
-		if (name) {
-			const filteredCourts = courts.filter((court) =>
-				court.name.toLowerCase().includes(name.toLowerCase())
-			)
+	const hasCoordinates = !!latitude && !!longitude
 
-			setCourts(filteredCourts)
+	const page = z.coerce.number().parse(searchParams.get('page') ?? '1')
+
+	function handlePaginate(page: number) {
+		setSearchParams((url) => {
+			url.set('page', String(page))
+
+			return url
+		})
+	}
+
+	const { data: courts } = useGetApiCourts(
+		{
+			courtName,
+			courtAddress,
+			page: String(page),
+			limit: String(LIMIT_PER_PAGE),
+		},
+		{
+			query: {
+				enabled: !hasCoordinates,
+			},
 		}
-	}, [courts.filter, searchParams.get])
+	)
+
+	const { data: nearbyCourts } = useGetApiCourtsNearby(
+		{
+			latitude: Number(latitude),
+			longitude: Number(longitude),
+		},
+		{
+			query: {
+				enabled: hasCoordinates,
+			},
+		}
+	)
+
+	let courtsList: GetApiCourtsNearby200 | undefined
+
+	if (hasCoordinates) {
+		courtsList = nearbyCourts
+	} else {
+		courtsList = courts
+	}
 
 	return (
 		<>
@@ -33,18 +70,20 @@ export function DiscoverPage() {
 				<DiscoverCourtFilters />
 
 				<div className="grid gap-6 md:grid-cols-3 2xl:grid-cols-4">
-					{courts.map((court) => {
-						return <DiscoverCourtCard key={court.id} court={court} />
+					{courtsList?.data.map((court) => {
+						return <DiscoverCourtCard key={court.courtId} court={court} />
 					})}
 				</div>
 
 				<footer>
-					<Pagination
-						pageIndex={0}
-						perPage={8}
-						totalCount={courts.length}
-						onPageChange={() => {}}
-					/>
+					{courtsList && (
+						<Pagination
+							page={page}
+							limit={LIMIT_PER_PAGE}
+							total={courtsList.meta.total}
+							onPageChange={handlePaginate}
+						/>
+					)}
 				</footer>
 			</main>
 		</>

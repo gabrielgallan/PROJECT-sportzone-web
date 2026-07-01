@@ -1,11 +1,11 @@
 import { MapPin, Star } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import type { GetApiCourts200 } from '@/api/generated'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import type { Court } from '@/types/court'
 
 interface DiscoverCourtCardProps {
-	court: Court
+	court: GetApiCourts200['data'][0]
 	hasVisited?: boolean
 }
 
@@ -13,7 +13,7 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 	const navigate = useNavigate()
 
 	function handleOpenCourtPage() {
-		const courtDetailsPage = `/discover/court/${court.id}`
+		const courtDetailsPage = `/discover/court/${court.courtId}`
 
 		navigate(courtDetailsPage)
 	}
@@ -21,7 +21,13 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 	return (
 		<Card className="overflow-hidden p-0 gap-0  max-h-85">
 			<div className="aspect-video overflow-hidden">
-				<img src={court.imageUrl} alt={court.name} className="h-full w-full object-cover" />
+				{court.coverUrl ? (
+					<img src={court.coverUrl!} alt={court.name} className="h-full w-full object-cover" />
+				) : (
+					<div>
+						<span className="block">No cover image registered...</span>
+					</div>
+				)}
 			</div>
 
 			<CardContent className="flex flex-col gap-4 justify-between p-5">
@@ -30,7 +36,7 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 						<div className="min-w-0 flex-1 space-y-2">
 							<h1 className="text-lg font-semibold truncate">{court.name}</h1>
 
-							<div className="flex flex-wrap items-center gap-1">
+							{/* <div className="flex flex-wrap items-center gap-1">
 								{court.sportTypes.slice(0, 2).map((sport) => (
 									<span
 										key={sport}
@@ -39,7 +45,7 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 										{sport}
 									</span>
 								))}
-							</div>
+							</div> */}
 						</div>
 
 						<div className="flex items-center gap-1 text-sm text-muted-foreground shrink-0">

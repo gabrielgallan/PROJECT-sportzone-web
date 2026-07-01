@@ -4,6 +4,7 @@ import {
 	type DataRoleEnumKey,
 	type GetApiOrganizations200,
 	useGetApiOrganizations,
+	useGetApiOrganizationsOrganizationslug,
 	useGetApiProfile,
 } from '@/api/generated'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -20,6 +21,8 @@ interface OrganizationCardProps {
 }
 
 function OrganizationCard({ org }: OrganizationCardProps) {
+	const { data: orgCounts } = useGetApiOrganizationsOrganizationslug(org.slug)
+
 	return (
 		<HoverCard openDelay={10} closeDelay={100}>
 			<HoverCardTrigger asChild>
@@ -46,16 +49,18 @@ function OrganizationCard({ org }: OrganizationCardProps) {
 
 				<Separator />
 
-				<div className="flex gap-4 p-2 text-muted-foreground text-xs">
-					<div className="flex items-center gap-1">
-						<Box className="size-3" />
-						<span>3 courts</span>
+				{orgCounts && (
+					<div className="flex gap-4 p-2 text-muted-foreground text-xs">
+						<div className="flex items-center gap-1">
+							<Box className="size-3" />
+							<span>{orgCounts.courtsCount} courts</span>
+						</div>
+						<div className="flex items-center gap-1">
+							<Users className="size-3" />
+							<span>{orgCounts.membersCount} members</span>
+						</div>
 					</div>
-					<div className="flex items-center gap-1">
-						<Users className="size-3" />
-						<span>11 members</span>
-					</div>
-				</div>
+				)}
 			</HoverCardContent>
 		</HoverCard>
 	)

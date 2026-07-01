@@ -1,9 +1,9 @@
 import L from 'leaflet'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import { useTheme } from '@/components/theme-provider'
-import type { Court } from '@/types/court'
 
 import 'leaflet/dist/leaflet.css'
+import type { GetApiCourtsCourtid200 } from '@/api/generated'
 
 const courtLocationIcon = L.divIcon({
 	className: 'custom-court-marker',
@@ -37,7 +37,7 @@ function CourtLocationMarker({ position, name, address }: CourtLocationMarkerPro
 }
 
 interface CourtLocationMapProps {
-	court: Court
+	court: GetApiCourtsCourtid200['court']
 }
 
 export function CourtLocationMap({ court }: CourtLocationMapProps) {

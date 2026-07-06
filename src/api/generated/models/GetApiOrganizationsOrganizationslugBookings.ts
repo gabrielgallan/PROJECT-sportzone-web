@@ -11,6 +11,15 @@ export type GetApiOrganizationsOrganizationslugBookingsPathParams = {
     organizationSlug: string;
 };
 
+export const getApiOrganizationsOrganizationslugBookingsQueryParamsStatusEnum = {
+    PENDING: "PENDING",
+    CONFIRMED: "CONFIRMED",
+    CANCELLED: "CANCELLED",
+    COMPLETED: "COMPLETED"
+} as const;
+
+export type GetApiOrganizationsOrganizationslugBookingsQueryParamsStatusEnumKey = (typeof getApiOrganizationsOrganizationslugBookingsQueryParamsStatusEnum)[keyof typeof getApiOrganizationsOrganizationslugBookingsQueryParamsStatusEnum];
+
 export type GetApiOrganizationsOrganizationslugBookingsQueryParams = {
     /**
      * @type string | undefined
@@ -20,6 +29,12 @@ export type GetApiOrganizationsOrganizationslugBookingsQueryParams = {
      * @type string | undefined
     */
     limit?: string;
+    dateFrom?: any;
+    dateTo?: any;
+    /**
+     * @type string | undefined
+    */
+    status?: GetApiOrganizationsOrganizationslugBookingsQueryParamsStatusEnumKey;
 };
 
 export const bookingStatusEnum3 = {

@@ -13,6 +13,7 @@ export function DiscoverPage() {
 
 	const courtName = searchParams.get('name') ?? undefined
 	const courtAddress = searchParams.get('address') ?? undefined
+	const sport = searchParams.get('sports') ?? undefined
 
 	const latitude = searchParams.get('latitude')
 	const longitude = searchParams.get('longitude')
@@ -33,6 +34,7 @@ export function DiscoverPage() {
 		{
 			courtName,
 			courtAddress,
+			sportSlug: sport,
 			page: String(page),
 			limit: String(LIMIT_PER_PAGE),
 		},
@@ -45,8 +47,8 @@ export function DiscoverPage() {
 
 	const { data: nearbyCourts } = useGetApiCourtsNearby(
 		{
-			latitude: Number(latitude),
-			longitude: Number(longitude),
+			latitude: latitude,
+			longitude: longitude,
 		},
 		{
 			query: {

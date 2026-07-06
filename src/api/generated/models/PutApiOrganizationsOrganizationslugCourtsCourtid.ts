@@ -46,6 +46,10 @@ export type PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest = {
     */
     imagesIds: string[];
     /**
+     * @type array | undefined
+    */
+    sportIds?: string[];
+    /**
      * @type number
     */
     opensAtInMinutes: number;

@@ -11,6 +11,15 @@ export type GetApiOrganizationsOrganizationslugCourtsPathParams = {
     organizationSlug: string;
 };
 
+export const getApiOrganizationsOrganizationslugCourtsQueryParamsStatusEnum = {
+    IN_MAINTENANCE: "IN_MAINTENANCE",
+    PAUSED: "PAUSED",
+    PENDING: "PENDING",
+    ONLINE: "ONLINE"
+} as const;
+
+export type GetApiOrganizationsOrganizationslugCourtsQueryParamsStatusEnumKey = (typeof getApiOrganizationsOrganizationslugCourtsQueryParamsStatusEnum)[keyof typeof getApiOrganizationsOrganizationslugCourtsQueryParamsStatusEnum];
+
 export type GetApiOrganizationsOrganizationslugCourtsQueryParams = {
     /**
      * @type string | undefined
@@ -20,6 +29,14 @@ export type GetApiOrganizationsOrganizationslugCourtsQueryParams = {
      * @type string | undefined
     */
     limit?: string;
+    /**
+     * @type string | undefined
+    */
+    name?: string;
+    /**
+     * @type string | undefined
+    */
+    status?: GetApiOrganizationsOrganizationslugCourtsQueryParamsStatusEnumKey;
 };
 
 /**
@@ -58,6 +75,19 @@ export type GetApiOrganizationsOrganizationslugCourts200 = {
          * @type number
         */
         rating: number;
+        /**
+         * @type array
+        */
+        sports: {
+            /**
+             * @type string
+            */
+            name: string;
+            /**
+             * @type string
+            */
+            slug: string;
+        }[];
     }[];
     /**
      * @type object

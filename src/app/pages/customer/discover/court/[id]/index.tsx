@@ -1,44 +1,32 @@
-import { BadgeCheck, Building2, ChevronLeft, MapPin, Star } from 'lucide-react'
-import { useState } from 'react'
+import { BadgeCheck, ChevronLeft, MapPin, Star } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { useGetApiCourtsCourtid, useGetApiCourtsCourtidReviews } from '@/api/generated'
+import { useGetApiCourtsCourtid } from '@/api/generated'
 import { PageTitle } from '@/components/page-title'
-import { RatingStars } from '@/components/rating-stars'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Textarea } from '@/components/ui/textarea'
+import { Card, CardContent } from '@/components/ui/card'
 import { getCourtDetails } from '@/mocks/courts'
 import { BookCourtDialog } from './components/book-court-dialog'
-import { CourtImageGallery } from './components/court-images-gallery'
+import { CourtImageCarousel } from './components/court-images-carousel'
 import { CourtLocationMap } from './components/court-location-map'
-import { CourtReviewComment } from './components/court-review-comment'
+import { ReviewsSection } from './components/reviews-section'
 
-const courtMock = getCourtDetails('1')
+const _courtMock = getCourtDetails('1')
 
 export function CourtDetailsPage() {
 	const { courtId } = useParams<{ courtId: string }>()
 
 	const { data } = useGetApiCourtsCourtid(courtId)
 
-	const { data: courtReviews } = useGetApiCourtsCourtidReviews(courtId)
-
-	const [rate, setRate] = useState<number>(0)
-
 	return (
 		<>
 			<PageTitle title="Court Details" />
 			{data && (
 				<main className="mx-auto grid max-w-300 w-full gap-6 py-6 px-4">
-					<header className="flex justify-between">
+					<header className="flex justify-between items-end">
 						<div className="space-y-1">
 							<h1 className="text-xl md:text-2xl font-semibold tracking-tight">
 								{data.court.name}
 							</h1>
-
-							<div className="flex items-center gap-2 text-sm md:text-base text-muted-foreground">
-								<Building2 className="size-4" />
-								<span>org-name</span>
-							</div>
 						</div>
 
 						<div className="flex flex-col items-end justify-between">
@@ -64,7 +52,7 @@ export function CourtDetailsPage() {
 
 					<div className="grid gap-6 lg:grid-cols-[1fr_360px]">
 						<div className="space-y-8">
-							<CourtImageGallery courtName={data.court.name} images={data.court.images} />
+							<CourtImageCarousel courtName={data.court.name} images={data.court.images} />
 
 							<section className="space-y-4">
 								<h1 className="text-3xl font-semibold tracking-tight">About this court</h1>
@@ -84,64 +72,22 @@ export function CourtDetailsPage() {
 							</section>
 
 							{/* <section className="grid gap-4">
-							<h1 className="text-3xl font-semibold tracking-tight">Amenities</h1>
+								<h1 className="text-3xl font-semibold tracking-tight">Amenities</h1>
 
-							<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-								{court.amenities.map((amenity) => (
-									<CourtAmenityBadge key={amenity} amenity={amenity} />
-								))}
-							</div>
-						</section> */}
-
-							<section className="grid gap-4">
-								<div className="flex justify-between items-end">
-									<h1 className="text-3xl font-semibold tracking-tight">Reviews</h1>
-
-									<div className="flex items-center gap-2 text-sm">
-										<div className="flex items-center gap-1 font-medium text-foreground">
-											<Star className="size-4 fill-primary text-primary" />
-											<span>{data.court.rating}</span>
-										</div>
-
-										<span className="text-muted-foreground">({data.court.reviewsCount})</span>
-									</div>
-								</div>
-
-								<div className="space-y-4">
-									{courtReviews?.data.map((review) => (
-										<CourtReviewComment key={review.author.email} review={review} />
+								<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+									{court.amenities.map((amenity) => (
+										<CourtAmenityBadge key={amenity} amenity={amenity} />
 									))}
 								</div>
+							</section> */}
 
-								<footer className="flex items-center justify-center">
-									<span className="text-sm text-muted-foreground underline">See more</span>
-								</footer>
-
-								<form>
-									<Card>
-										<CardHeader>
-											<div className="flex items-center gap-2">
-												<img
-													src="https://github.com/gabrielgallan.png"
-													alt=""
-													className="w-10 h-10 rounded-xl"
-												/>
-
-												<div className="flex flex-col gap-1">
-													<CardTitle>Gabriel Gallan</CardTitle>
-													<RatingStars value={rate} onChange={(value: number) => setRate(value)} />
-												</div>
-											</div>
-										</CardHeader>
-
-										<CardContent className="flex flex-col gap-4">
-											<Textarea placeholder="Leave your review about this court..." />
-
-											<Button className="w-fit">Publish</Button>
-										</CardContent>
-									</Card>
-								</form>
-							</section>
+							<ReviewsSection
+								court={{
+									id: data.court.courtId,
+									rating: data.court.rating,
+									reviewsCount: data.court.reviewsCount,
+								}}
+							/>
 						</div>
 
 						<aside className="lg:sticky lg:h-fit">
@@ -162,7 +108,7 @@ export function CourtDetailsPage() {
 										Available Now
 									</div>
 
-									<BookCourtDialog court={courtMock}>
+									<BookCourtDialog court={{ id: data.court.courtId, name: data.court.name }}>
 										<Button
 											type="button"
 											className="w-full mt-6 py-6 text-sm hover:opacity-90 cursor-pointer"

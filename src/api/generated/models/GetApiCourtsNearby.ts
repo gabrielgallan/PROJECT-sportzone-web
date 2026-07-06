@@ -14,13 +14,13 @@ export type GetApiCourtsNearbyQueryParams = {
     */
     limit?: string;
     /**
-     * @type number
+     * @type string
     */
-    latitude: number;
+    latitude: string;
     /**
-     * @type number
+     * @type string
     */
-    longitude: number;
+    longitude: string;
 };
 
 /**
@@ -59,6 +59,19 @@ export type GetApiCourtsNearby200 = {
          * @type number
         */
         rating: number;
+        /**
+         * @type array
+        */
+        sports: {
+            /**
+             * @type string
+            */
+            name: string;
+            /**
+             * @type string
+            */
+            slug: string;
+        }[];
     }[];
     /**
      * @type object

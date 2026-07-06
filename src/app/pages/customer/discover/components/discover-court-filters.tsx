@@ -20,7 +20,7 @@ import {
 const filterSchema = z.object({
 	name: z.string().optional(),
 	address: z.string().optional(),
-	sportType: z.enum(['all', 'soccer', 'volley', 'basketball', 'football']).optional(),
+	sports: z.enum(['all', 'soccer', 'volley', 'football']).optional(),
 })
 
 type FilterSchema = z.infer<typeof filterSchema>
@@ -33,7 +33,7 @@ export function DiscoverCourtFilters() {
 		defaultValues: {
 			name: searchParams.get('name') ?? '',
 			address: searchParams.get('address') ?? '',
-			sportType: (searchParams.get('sportType') as FilterSchema['sportType']) ?? 'all',
+			sports: (searchParams.get('sports') as FilterSchema['sports']) ?? 'all',
 		},
 	})
 
@@ -51,10 +51,10 @@ export function DiscoverCourtFilters() {
 				url.delete('address')
 			}
 
-			if (data.sportType && data.sportType !== 'all') {
-				url.set('sportType', data.sportType)
+			if (data.sports && data.sports !== 'all') {
+				url.set('sports', data.sports)
 			} else {
-				url.delete('sportType')
+				url.delete('sports')
 			}
 
 			url.delete('page')
@@ -67,7 +67,7 @@ export function DiscoverCourtFilters() {
 		setSearchParams((url) => {
 			url.delete('name')
 			url.delete('address')
-			url.delete('sportType')
+			url.delete('sports')
 			url.delete('latitude')
 			url.delete('longitude')
 
@@ -79,7 +79,7 @@ export function DiscoverCourtFilters() {
 		reset({
 			name: '',
 			address: '',
-			sportType: 'all',
+			sports: 'all',
 		})
 	}
 
@@ -97,7 +97,7 @@ export function DiscoverCourtFilters() {
 				setSearchParams((url) => {
 					url.delete('name')
 					url.delete('address')
-					url.delete('sportType')
+					url.delete('sports')
 
 					url.set('latitude', String(latitude))
 					url.set('longitude', String(longitude))
@@ -145,7 +145,7 @@ export function DiscoverCourtFilters() {
 
 					<Controller
 						control={control}
-						name="sportType"
+						name="sports"
 						render={({ field }) => (
 							<Select value={field.value} onValueChange={field.onChange}>
 								<SelectTrigger className="h-9 w-full">

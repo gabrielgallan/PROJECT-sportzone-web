@@ -6,10 +6,10 @@ import TextFlip from '@/components/text-flip'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 import { getOrganizationCourtsManagement } from '@/mocks/courts'
-import { MaintenenceCourtsAmountCard } from './components/cards/maintenance-courts-amout-card'
-import { OnlineCourtsAmountCard } from './components/cards/online-courts-amount-card'
-import { PendingCourtsAmountCard } from './components/cards/pending-courts-amount-card'
-import { TotalCourtsAmountCard } from './components/cards/total-courts-amount-card'
+import { InMaintenenceCourtsCard } from './components/cards/in-maintenence-courts-card'
+import { OnlineCourtsCard } from './components/cards/online-courts-card'
+import { PendingCourtsCard } from './components/cards/pending-courts-card'
+import { TotalCourtsCard } from './components/cards/total-courts-card'
 import { CourtManagementCard } from './components/court-management-card'
 import { CourtManagementModal } from './components/court-management-modal'
 import { CourtsPageFilters } from './components/courts-page-filters'
@@ -28,10 +28,10 @@ export function OrganizationCourtsPage() {
 				</header>
 
 				<div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-					<TotalCourtsAmountCard />
-					<OnlineCourtsAmountCard />
-					<MaintenenceCourtsAmountCard />
-					<PendingCourtsAmountCard />
+					<TotalCourtsCard />
+					<OnlineCourtsCard />
+					<InMaintenenceCourtsCard />
+					<PendingCourtsCard />
 				</div>
 
 				<div className="flex items-center justify-between">
@@ -55,7 +55,7 @@ export function OrganizationCourtsPage() {
 					))}
 				</div>
 
-				<Pagination onPageChange={() => {}} pageIndex={0} perPage={10} totalCount={12} />
+				<Pagination onPageChange={() => {}} page={0} limit={10} total={12} />
 			</main>
 		</>
 	)

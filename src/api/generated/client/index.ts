@@ -14,6 +14,7 @@ export { getApiOrganizationsOrganizationslugBookings } from "./getApiOrganizatio
 export { getApiOrganizationsOrganizationslugCourts } from "./getApiOrganizationsOrganizationslugCourts.ts";
 export { getApiOrganizationsOrganizationslugMembers } from "./getApiOrganizationsOrganizationslugMembers.ts";
 export { getApiProfile } from "./getApiProfile.ts";
+export { getApiSports } from "./getApiSports.ts";
 export { patchApiInvitesInviteidAccept } from "./patchApiInvitesInviteidAccept.ts";
 export { patchApiInvitesInviteidDecline } from "./patchApiInvitesInviteidDecline.ts";
 export { patchApiNotificationsNotificationidRead } from "./patchApiNotificationsNotificationidRead.ts";

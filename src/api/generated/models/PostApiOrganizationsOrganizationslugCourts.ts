@@ -66,6 +66,10 @@ export type PostApiOrganizationsOrganizationslugCourtsMutationRequest = {
     */
     imagesIds: string[];
     /**
+     * @type array | undefined
+    */
+    sportIds?: string[];
+    /**
      * @type number
     */
     pricePerHour: number;

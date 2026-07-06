@@ -4,6 +4,15 @@
 */
 
 
+export const getApiBookingsQueryParamsStatusEnum = {
+    PENDING: "PENDING",
+    CONFIRMED: "CONFIRMED",
+    CANCELLED: "CANCELLED",
+    COMPLETED: "COMPLETED"
+} as const;
+
+export type GetApiBookingsQueryParamsStatusEnumKey = (typeof getApiBookingsQueryParamsStatusEnum)[keyof typeof getApiBookingsQueryParamsStatusEnum];
+
 export type GetApiBookingsQueryParams = {
     /**
      * @type string | undefined
@@ -13,6 +22,12 @@ export type GetApiBookingsQueryParams = {
      * @type string | undefined
     */
     limit?: string;
+    dateFrom?: any;
+    dateTo?: any;
+    /**
+     * @type string | undefined
+    */
+    status?: GetApiBookingsQueryParamsStatusEnumKey;
 };
 
 export const bookingStatusEnum = {

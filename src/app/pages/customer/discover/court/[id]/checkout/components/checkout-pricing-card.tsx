@@ -1,5 +1,7 @@
 import { differenceInHours } from 'date-fns'
-import { useNavigate } from 'react-router-dom'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { usePostApiCourtsCourtidBookings } from '@/api/generated'
 import { Button } from '@/components/ui/button'
 import {
 	Card,
@@ -10,7 +12,6 @@ import {
 	CardTitle,
 } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import type { BookingWithCourt } from '@/types/booking'
 
 export function formatCurrency(value: number) {
 	return new Intl.NumberFormat('en-US', {
@@ -20,13 +21,46 @@ export function formatCurrency(value: number) {
 }
 
 interface CheckoutPricingCardProps {
-	booking: BookingWithCourt
+	courtId: string
+	startDate: Date
+	endDate: Date
+	pricePerHourInCents: number
 }
 
-export function CheckoutPricingCard({ booking }: CheckoutPricingCardProps) {
-	const durationInHours = differenceInHours(booking.endDate, booking.startDate)
+export function CheckoutPricingCard({
+	startDate,
+	endDate,
+	pricePerHourInCents,
+	courtId,
+}: CheckoutPricingCardProps) {
+	const durationInHours = differenceInHours(endDate, startDate)
+	const totalInCents = pricePerHourInCents * durationInHours
 
-	const navigate = useNavigate()
+	const { mutateAsync: confirmBooking, isPending } = usePostApiCourtsCourtidBookings()
+
+	async function handleConfirmBooking() {
+		const toastId = toast.loading('Confirming your booking...')
+
+		try {
+			await confirmBooking({
+				courtId,
+				data: {
+					startDate: startDate.toISOString(),
+					endDate: endDate.toISOString(),
+				},
+			})
+
+			toast.success('Booking confirmed successfully', {
+				id: toastId,
+				description: 'Your reservation was created. You can now continue to payment.',
+			})
+		} catch {
+			toast.error('Could not confirm booking', {
+				id: toastId,
+				description: 'Please check your connection and try again.',
+			})
+		}
+	}
 
 	return (
 		<Card className="px-1 py-4">
@@ -40,13 +74,15 @@ export function CheckoutPricingCard({ booking }: CheckoutPricingCardProps) {
 					<p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
 						Total due
 					</p>
+
 					<div className="mt-3 flex items-end justify-between gap-3">
 						<div>
 							<p className="text-3xl font-semibold tracking-tight">
-								{formatCurrency(booking.court.pricePerHour * durationInHours)}
+								{formatCurrency(totalInCents)}
 							</p>
 							<p className="text-sm text-muted-foreground">Secure your court instantly</p>
 						</div>
+
 						<div className="rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">
 							{durationInHours}h session
 						</div>
@@ -56,17 +92,19 @@ export function CheckoutPricingCard({ booking }: CheckoutPricingCardProps) {
 				<div className="grid gap-3 text-sm">
 					<div className="flex items-center justify-between">
 						<span className="text-muted-foreground">Price per hour</span>
-						<span>{formatCurrency(booking.court.pricePerHour)}</span>
+						<span>{formatCurrency(pricePerHourInCents)}</span>
 					</div>
 
 					<div className="flex items-center justify-between">
 						<span className="text-muted-foreground">Duration</span>
-						<span>{durationInHours} hour</span>
+						<span>
+							{durationInHours} {durationInHours === 1 ? 'hour' : 'hours'}
+						</span>
 					</div>
 
 					<div className="flex items-center justify-between">
 						<span className="text-muted-foreground">Subtotal</span>
-						<span>{formatCurrency(booking.court.pricePerHour * durationInHours)}</span>
+						<span>{formatCurrency(totalInCents)}</span>
 					</div>
 				</div>
 
@@ -74,14 +112,22 @@ export function CheckoutPricingCard({ booking }: CheckoutPricingCardProps) {
 
 				<div className="flex items-center justify-between text-base font-semibold">
 					<span>Total</span>
-					<span>{formatCurrency(booking.court.pricePerHour * durationInHours)}</span>
+					<span>{formatCurrency(totalInCents)}</span>
 				</div>
 			</CardContent>
 
 			<CardFooter className="flex-col items-stretch gap-4 border-0 bg-background">
-				<Button onClick={() => navigate(`/my-bookings/${booking.id}`)} className="py-6">
-					Confirm booking
+				<Button type="button" onClick={handleConfirmBooking} disabled={isPending} className="py-6">
+					{isPending ? (
+						<>
+							<Loader2 className="size-4 animate-spin" />
+							Confirming...
+						</>
+					) : (
+						'Confirm booking'
+					)}
 				</Button>
+
 				<p className="text-center text-xs leading-relaxed text-muted-foreground">
 					You can review the payment step after confirming this reservation summary.
 				</p>

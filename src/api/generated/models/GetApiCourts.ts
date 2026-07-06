@@ -21,6 +21,10 @@ export type GetApiCourtsQueryParams = {
      * @type string | undefined
     */
     courtAddress?: string;
+    /**
+     * @type string | undefined
+    */
+    sportSlug?: string;
 };
 
 /**
@@ -59,6 +63,19 @@ export type GetApiCourts200 = {
          * @type number
         */
         rating: number;
+        /**
+         * @type array
+        */
+        sports: {
+            /**
+             * @type string
+            */
+            name: string;
+            /**
+             * @type string
+            */
+            slug: string;
+        }[];
     }[];
     /**
      * @type object

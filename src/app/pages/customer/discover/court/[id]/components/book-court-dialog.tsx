@@ -1,8 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { format } from 'date-fns'
 import type { ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import z from 'zod'
+import { useGetApiCourtsCourtidTimeSlotsDate } from '@/api/generated'
 import { DatePicker } from '@/components/date-picker'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,11 +18,13 @@ import {
 	DialogTrigger,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import type { Court } from '@/types/court'
-import { BookingTimePicker, timeSlotsMock } from './booking-time-picker'
+import { BookingTimePicker, type TimeSlot } from './booking-time-picker'
 
 interface BookCourtDialogProps {
-	court: Court
+	court: {
+		id: string
+		name: string
+	}
 	children: ReactNode
 }
 
@@ -39,10 +44,12 @@ type BookCourtFormType = z.infer<typeof bookCourtFormSchema>
 
 export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 	const navigate = useNavigate()
+	const [open, setOpen] = useState(false)
 
 	const {
 		control,
 		handleSubmit,
+		reset,
 		setValue,
 		watch,
 		formState: { errors },
@@ -55,14 +62,35 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 		},
 	})
 
+	const selectedDate = watch('date')
 	const selectedDuration = watch('duration')
+	const selectedStartTime = watch('startTime')
+	const formattedDate = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : undefined
+
+	const {
+		data: timeSlots,
+		error: apiError,
+		isError,
+		isFetching,
+	} = useGetApiCourtsCourtidTimeSlotsDate(court.id, formattedDate, {
+		query: {
+			enabled: open && !!formattedDate,
+		},
+	})
+
+	const slots = useMemo<TimeSlot[]>(
+		() =>
+			timeSlots?.timeSlots.map((slot) => ({
+				id: slot.time,
+				time: slot.time,
+				label: format(new Date(slot.time), 'HH:mm'),
+				available: slot.available,
+			})) ?? [],
+		[timeSlots]
+	)
 
 	function handleBookCourt(data: BookCourtFormType) {
-		const [hours, minutes] = data.startTime.split(':').map(Number)
-
-		const start = new Date(data.date)
-		start.setHours(hours, minutes, 0, 0)
-
+		const start = new Date(data.startTime)
 		const end = new Date(start)
 		end.setHours(end.getHours() + data.duration)
 
@@ -74,8 +102,26 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 		navigate(`/discover/court/${court.id}/checkout?${searchParams.toString()}`)
 	}
 
+	function handleOpenChange(nextOpen: boolean) {
+		setOpen(nextOpen)
+
+		if (nextOpen) {
+			reset({
+				date: new Date(),
+				startTime: '',
+				duration: 0,
+			})
+		}
+	}
+
+	const hasNoSlots = !isFetching && !isError && slots.length === 0
+	const isSubmitDisabled =
+		isFetching || isError || hasNoSlots || !selectedStartTime || selectedDuration <= 0
+	const apiErrorMessage =
+		apiError?.response?.data?.message ?? 'Could not load available times. Please try again.'
+
 	return (
-		<Dialog>
+		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
 
 			<DialogContent className="sm:max-w-lg">
@@ -91,7 +137,14 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 							control={control}
 							name="date"
 							render={({ field }) => (
-								<DatePicker date={field.value} onDateChange={field.onChange} />
+								<DatePicker
+									date={field.value}
+									onDateChange={(date) => {
+										field.onChange(date)
+										setValue('startTime', '', { shouldValidate: false })
+										setValue('duration', 0, { shouldValidate: false })
+									}}
+								/>
 							)}
 						/>
 						{errors.date?.message ? (
@@ -104,7 +157,7 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 						name="startTime"
 						render={({ field }) => (
 							<BookingTimePicker
-								slots={timeSlotsMock}
+								slots={slots}
 								selectedSlotTime={field.value || null}
 								onSelectTime={(time) => {
 									field.onChange(time)
@@ -116,6 +169,8 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 								}
 								timeErrorMessage={errors.startTime?.message}
 								durationErrorMessage={errors.duration?.message}
+								isLoading={isFetching}
+								errorMessage={isError ? apiErrorMessage : undefined}
 							/>
 						)}
 					/>
@@ -127,7 +182,9 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 							</Button>
 						</DialogClose>
 
-						<Button type="submit">Continue</Button>
+						<Button type="submit" disabled={isSubmitDisabled}>
+							Continue
+						</Button>
 					</div>
 				</form>
 			</DialogContent>

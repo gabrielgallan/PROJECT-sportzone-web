@@ -36,16 +36,16 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 						<div className="min-w-0 flex-1 space-y-2">
 							<h1 className="text-lg font-semibold truncate">{court.name}</h1>
 
-							{/* <div className="flex flex-wrap items-center gap-1">
-								{court.sportTypes.slice(0, 2).map((sport) => (
+							<div className="flex flex-wrap items-center gap-1">
+								{court.sports.map((sport) => (
 									<span
-										key={sport}
+										key={sport.slug}
 										className="rounded-sm bg-secondary px-3 py-0.5 text-xs text-secondary-foreground"
 									>
-										{sport}
+										{sport.name}
 									</span>
 								))}
-							</div> */}
+							</div>
 						</div>
 
 						<div className="flex items-center gap-1 text-sm text-muted-foreground shrink-0">

@@ -1,29 +1,29 @@
+import type { BookingStatusEnumKey } from '@/api/generated'
 import { cn } from '@/lib/utils'
-import type { BookingStatus } from '@/types/booking'
 
-export const bookingStatusMap: Record<BookingStatus, string> = {
-	confirmed: 'Confirmed',
-	pending: 'Pending',
-	canceled: 'Canceled',
-	completed: 'Completed',
+export const bookingStatusMap: Record<BookingStatusEnumKey, string> = {
+	CONFIRMED: 'Confirmed',
+	PENDING: 'Pending',
+	CANCELLED: 'Canceled',
+	COMPLETED: 'Completed',
 }
 
-const bookingStatusClassMap: Record<BookingStatus, string> = {
-	confirmed: 'bg-primary/10 text-primary',
-	pending: 'bg-amber-500/10 text-amber-500',
-	canceled: 'bg-rose-600/10 text-rose-600',
-	completed: 'bg-gray-500/10 text-gray-500',
+const bookingStatusClassMap: Record<BookingStatusEnumKey, string> = {
+	CONFIRMED: 'bg-primary/10 text-primary',
+	PENDING: 'bg-amber-500/10 text-amber-500',
+	CANCELLED: 'bg-rose-600/10 text-rose-600',
+	COMPLETED: 'bg-gray-500/10 text-gray-500',
 }
 
-export const bookingStatusColorMap: Record<BookingStatus, string> = {
-	confirmed: 'primary',
-	pending: 'amber-500',
-	canceled: 'rose-500',
-	completed: 'gray-500',
+export const bookingStatusColorMap: Record<BookingStatusEnumKey, string> = {
+	CONFIRMED: 'primary',
+	PENDING: 'amber-500',
+	CANCELLED: 'rose-500',
+	COMPLETED: 'gray-500',
 }
 
 interface BookingStatusBadgeProps {
-	status: BookingStatus
+	status: BookingStatusEnumKey
 	variant?: 'badge' | 'dot'
 }
 

@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import type { PostApiCourtsCourtidReviewsMutationRequest, PostApiCourtsCourtidReviewsMutationResponse, PostApiCourtsCourtidReviewsPathParams, PostApiCourtsCourtidReviews404 } from "../models/PostApiCourtsCourtidReviews.ts";
+import type { PostApiCourtsCourtidReviewsMutationRequest, PostApiCourtsCourtidReviewsMutationResponse, PostApiCourtsCourtidReviewsPathParams, PostApiCourtsCourtidReviews401, PostApiCourtsCourtidReviews403, PostApiCourtsCourtidReviews404 } from "../models/PostApiCourtsCourtidReviews.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import { postApiCourtsCourtidReviews } from "../client/postApiCourtsCourtidReviews.ts";
 
@@ -16,7 +16,7 @@ export type PostApiCourtsCourtidReviewsMutationKey = ReturnType<typeof postApiCo
 export function postApiCourtsCourtidReviewsMutationOptions<TContext = unknown>(config: Partial<RequestConfig<PostApiCourtsCourtidReviewsMutationRequest>> & { client?: Client } = {}) {
 
         const mutationKey = postApiCourtsCourtidReviewsMutationKey()
-        return mutationOptions<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>({
+        return mutationOptions<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>({
           mutationKey,
           mutationFn: async({ courtId, data }) => {
             return postApiCourtsCourtidReviews(courtId, data, config)
@@ -31,7 +31,7 @@ export function postApiCourtsCourtidReviewsMutationOptions<TContext = unknown>(c
  */
 export function usePostApiCourtsCourtidReviews<TContext>(options: 
 {
-  mutation?: UseMutationOptions<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext> & { client?: QueryClient },
   client?: Partial<RequestConfig<PostApiCourtsCourtidReviewsMutationRequest>> & { client?: Client },
 }
  = {}) {
@@ -40,13 +40,13 @@ export function usePostApiCourtsCourtidReviews<TContext>(options:
           const { client: queryClient, ...mutationOptions } = mutation;
           const mutationKey = mutationOptions.mutationKey ?? postApiCourtsCourtidReviewsMutationKey()
 
-          const baseOptions = postApiCourtsCourtidReviewsMutationOptions(config) as UseMutationOptions<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>
+          const baseOptions = postApiCourtsCourtidReviewsMutationOptions(config) as UseMutationOptions<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>
           
 
-          return useMutation<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>({
+          return useMutation<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>({
             ...baseOptions,
             mutationKey,
             ...mutationOptions,
-          }, queryClient) as UseMutationResult<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>
+          }, queryClient) as UseMutationResult<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404>, {courtId: PostApiCourtsCourtidReviewsPathParams["courtId"], data: PostApiCourtsCourtidReviewsMutationRequest}, TContext>
       
 }

@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import type { GetApiBookingsBookingidQueryResponse, GetApiBookingsBookingidPathParams, GetApiBookingsBookingid404 } from "../models/GetApiBookingsBookingid.ts";
+import type { GetApiBookingsBookingidQueryResponse, GetApiBookingsBookingidPathParams, GetApiBookingsBookingid401, GetApiBookingsBookingid403, GetApiBookingsBookingid404 } from "../models/GetApiBookingsBookingid.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getApiBookingsBookingid } from "../client/getApiBookingsBookingid.ts";
 
@@ -16,7 +16,7 @@ export type GetApiBookingsBookingidSuspenseQueryKey = ReturnType<typeof getApiBo
 export function getApiBookingsBookingidSuspenseQueryOptions(bookingId: GetApiBookingsBookingidPathParams["bookingId"], config: Partial<RequestConfig> & { client?: Client } = {}) {
 
         const queryKey = getApiBookingsBookingidSuspenseQueryKey(bookingId)
-        return queryOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid404>, GetApiBookingsBookingidQueryResponse, typeof queryKey>({
+        return queryOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404>, GetApiBookingsBookingidQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
@@ -32,7 +32,7 @@ export function getApiBookingsBookingidSuspenseQueryOptions(bookingId: GetApiBoo
  */
 export function useGetApiBookingsBookingidSuspense<TData = GetApiBookingsBookingidQueryResponse, TQueryKey extends QueryKey = GetApiBookingsBookingidSuspenseQueryKey>(bookingId: GetApiBookingsBookingidPathParams["bookingId"], options: 
 {
-  query?: Partial<UseSuspenseQueryOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid404>, TData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<UseSuspenseQueryOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404>, TData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
@@ -46,7 +46,7 @@ export function useGetApiBookingsBookingidSuspense<TData = GetApiBookingsBooking
           ...getApiBookingsBookingidSuspenseQueryOptions(bookingId, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as UseSuspenseQueryOptions, queryClient) as UseSuspenseQueryResult<TData, ResponseErrorConfig<GetApiBookingsBookingid404>> & { queryKey: TQueryKey }
+         } as unknown as UseSuspenseQueryOptions, queryClient) as UseSuspenseQueryResult<TData, ResponseErrorConfig<GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

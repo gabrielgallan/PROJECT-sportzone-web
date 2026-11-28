@@ -11,14 +11,14 @@ export type GetApiBookingsBookingidPathParams = {
     bookingId: string;
 };
 
-export const bookingStatusEnum2 = {
+export const bookingStatusEnum3 = {
     PENDING: "PENDING",
     CONFIRMED: "CONFIRMED",
     CANCELLED: "CANCELLED",
     COMPLETED: "COMPLETED"
 } as const;
 
-export type BookingStatusEnum2Key = (typeof bookingStatusEnum2)[keyof typeof bookingStatusEnum2];
+export type BookingStatusEnum3Key = (typeof bookingStatusEnum3)[keyof typeof bookingStatusEnum3];
 
 /**
  * @description Default Response
@@ -47,7 +47,7 @@ export type GetApiBookingsBookingid200 = {
             /**
              * @type string
             */
-            status: BookingStatusEnum2Key;
+            status: BookingStatusEnum3Key;
             /**
              * @type number
             */
@@ -56,6 +56,18 @@ export type GetApiBookingsBookingid200 = {
              * @type string, date-time
             */
             createdAt: string;
+            /**
+             * @type string, date-time
+            */
+            expiresAt: string | null;
+            /**
+             * @type boolean
+            */
+            isExpired: boolean;
+            /**
+             * @type string, date-time
+            */
+            cancelledAt: string | null;
         };
         /**
          * @type object
@@ -84,6 +96,26 @@ export type GetApiBookingsBookingid200 = {
 /**
  * @description Default Response
 */
+export type GetApiBookingsBookingid401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type GetApiBookingsBookingid403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type GetApiBookingsBookingid404 = {
     /**
      * @type string
@@ -96,5 +128,5 @@ export type GetApiBookingsBookingidQueryResponse = GetApiBookingsBookingid200;
 export type GetApiBookingsBookingidQuery = {
     Response: GetApiBookingsBookingid200;
     PathParams: GetApiBookingsBookingidPathParams;
-    Errors: GetApiBookingsBookingid404;
+    Errors: GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404;
 };

@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import type { GetApiOrganizationsOrganizationslugBookingsQueryResponse, GetApiOrganizationsOrganizationslugBookingsPathParams, GetApiOrganizationsOrganizationslugBookingsQueryParams, GetApiOrganizationsOrganizationslugBookings400, GetApiOrganizationsOrganizationslugBookings404 } from "../models/GetApiOrganizationsOrganizationslugBookings.ts";
+import type { GetApiOrganizationsOrganizationslugBookingsQueryResponse, GetApiOrganizationsOrganizationslugBookingsPathParams, GetApiOrganizationsOrganizationslugBookingsQueryParams, GetApiOrganizationsOrganizationslugBookings400, GetApiOrganizationsOrganizationslugBookings401, GetApiOrganizationsOrganizationslugBookings403, GetApiOrganizationsOrganizationslugBookings404 } from "../models/GetApiOrganizationsOrganizationslugBookings.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getApiOrganizationsOrganizationslugBookings } from "../client/getApiOrganizationsOrganizationslugBookings.ts";
 
@@ -16,7 +16,7 @@ export type GetApiOrganizationsOrganizationslugBookingsQueryKey = ReturnType<typ
 export function getApiOrganizationsOrganizationslugBookingsQueryOptions(organizationSlug: GetApiOrganizationsOrganizationslugBookingsPathParams["organizationSlug"] | undefined, params?: GetApiOrganizationsOrganizationslugBookingsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
         const queryKey = getApiOrganizationsOrganizationslugBookingsQueryKey(organizationSlug, params)
-        return queryOptions<GetApiOrganizationsOrganizationslugBookingsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings404>, GetApiOrganizationsOrganizationslugBookingsQueryResponse, typeof queryKey>({
+        return queryOptions<GetApiOrganizationsOrganizationslugBookingsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings401 | GetApiOrganizationsOrganizationslugBookings403 | GetApiOrganizationsOrganizationslugBookings404>, GetApiOrganizationsOrganizationslugBookingsQueryResponse, typeof queryKey>({
          enabled: !!(organizationSlug),
          queryKey,
          queryFn: async ({ signal }) => {
@@ -32,7 +32,7 @@ export function getApiOrganizationsOrganizationslugBookingsQueryOptions(organiza
  */
 export function useGetApiOrganizationsOrganizationslugBookings<TData = GetApiOrganizationsOrganizationslugBookingsQueryResponse, TQueryData = GetApiOrganizationsOrganizationslugBookingsQueryResponse, TQueryKey extends QueryKey = GetApiOrganizationsOrganizationslugBookingsQueryKey>(organizationSlug: GetApiOrganizationsOrganizationslugBookingsPathParams["organizationSlug"] | undefined, params?: GetApiOrganizationsOrganizationslugBookingsQueryParams, options: 
 {
-  query?: Partial<QueryObserverOptions<GetApiOrganizationsOrganizationslugBookingsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetApiOrganizationsOrganizationslugBookingsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings401 | GetApiOrganizationsOrganizationslugBookings403 | GetApiOrganizationsOrganizationslugBookings404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
@@ -46,7 +46,7 @@ export function useGetApiOrganizationsOrganizationslugBookings<TData = GetApiOrg
           ...getApiOrganizationsOrganizationslugBookingsQueryOptions(organizationSlug, params, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings404>> & { queryKey: TQueryKey }
+         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings401 | GetApiOrganizationsOrganizationslugBookings403 | GetApiOrganizationsOrganizationslugBookings404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

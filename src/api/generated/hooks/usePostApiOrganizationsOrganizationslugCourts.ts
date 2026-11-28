@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import type { PostApiOrganizationsOrganizationslugCourtsMutationRequest, PostApiOrganizationsOrganizationslugCourtsMutationResponse, PostApiOrganizationsOrganizationslugCourtsPathParams, PostApiOrganizationsOrganizationslugCourts404 } from "../models/PostApiOrganizationsOrganizationslugCourts.ts";
+import type { PostApiOrganizationsOrganizationslugCourtsMutationRequest, PostApiOrganizationsOrganizationslugCourtsMutationResponse, PostApiOrganizationsOrganizationslugCourtsPathParams, PostApiOrganizationsOrganizationslugCourts401, PostApiOrganizationsOrganizationslugCourts403, PostApiOrganizationsOrganizationslugCourts404 } from "../models/PostApiOrganizationsOrganizationslugCourts.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import { postApiOrganizationsOrganizationslugCourts } from "../client/postApiOrganizationsOrganizationslugCourts.ts";
 
@@ -16,7 +16,7 @@ export type PostApiOrganizationsOrganizationslugCourtsMutationKey = ReturnType<t
 export function postApiOrganizationsOrganizationslugCourtsMutationOptions<TContext = unknown>(config: Partial<RequestConfig<PostApiOrganizationsOrganizationslugCourtsMutationRequest>> & { client?: Client } = {}) {
 
         const mutationKey = postApiOrganizationsOrganizationslugCourtsMutationKey()
-        return mutationOptions<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>({
+        return mutationOptions<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>({
           mutationKey,
           mutationFn: async({ organizationSlug, data }) => {
             return postApiOrganizationsOrganizationslugCourts(organizationSlug, data, config)
@@ -31,7 +31,7 @@ export function postApiOrganizationsOrganizationslugCourtsMutationOptions<TConte
  */
 export function usePostApiOrganizationsOrganizationslugCourts<TContext>(options: 
 {
-  mutation?: UseMutationOptions<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext> & { client?: QueryClient },
   client?: Partial<RequestConfig<PostApiOrganizationsOrganizationslugCourtsMutationRequest>> & { client?: Client },
 }
  = {}) {
@@ -40,13 +40,13 @@ export function usePostApiOrganizationsOrganizationslugCourts<TContext>(options:
           const { client: queryClient, ...mutationOptions } = mutation;
           const mutationKey = mutationOptions.mutationKey ?? postApiOrganizationsOrganizationslugCourtsMutationKey()
 
-          const baseOptions = postApiOrganizationsOrganizationslugCourtsMutationOptions(config) as UseMutationOptions<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>
+          const baseOptions = postApiOrganizationsOrganizationslugCourtsMutationOptions(config) as UseMutationOptions<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>
           
 
-          return useMutation<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>({
+          return useMutation<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>({
             ...baseOptions,
             mutationKey,
             ...mutationOptions,
-          }, queryClient) as UseMutationResult<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>
+          }, queryClient) as UseMutationResult<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404>, {organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], data: PostApiOrganizationsOrganizationslugCourtsMutationRequest}, TContext>
       
 }

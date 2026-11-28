@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import type { GetApiOrganizationsOrganizationslugCourtsQueryResponse, GetApiOrganizationsOrganizationslugCourtsPathParams, GetApiOrganizationsOrganizationslugCourtsQueryParams, GetApiOrganizationsOrganizationslugCourts404 } from "../models/GetApiOrganizationsOrganizationslugCourts.ts";
+import type { GetApiOrganizationsOrganizationslugCourtsQueryResponse, GetApiOrganizationsOrganizationslugCourtsPathParams, GetApiOrganizationsOrganizationslugCourtsQueryParams, GetApiOrganizationsOrganizationslugCourts401, GetApiOrganizationsOrganizationslugCourts403, GetApiOrganizationsOrganizationslugCourts404 } from "../models/GetApiOrganizationsOrganizationslugCourts.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getApiOrganizationsOrganizationslugCourts } from "../client/getApiOrganizationsOrganizationslugCourts.ts";
 
@@ -16,7 +16,7 @@ export type GetApiOrganizationsOrganizationslugCourtsSuspenseQueryKey = ReturnTy
 export function getApiOrganizationsOrganizationslugCourtsSuspenseQueryOptions(organizationSlug: GetApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], params?: GetApiOrganizationsOrganizationslugCourtsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
         const queryKey = getApiOrganizationsOrganizationslugCourtsSuspenseQueryKey(organizationSlug, params)
-        return queryOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>, GetApiOrganizationsOrganizationslugCourtsQueryResponse, typeof queryKey>({
+        return queryOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>, GetApiOrganizationsOrganizationslugCourtsQueryResponse, typeof queryKey>({
          
          queryKey,
          queryFn: async ({ signal }) => {
@@ -32,7 +32,7 @@ export function getApiOrganizationsOrganizationslugCourtsSuspenseQueryOptions(or
  */
 export function useGetApiOrganizationsOrganizationslugCourtsSuspense<TData = GetApiOrganizationsOrganizationslugCourtsQueryResponse, TQueryKey extends QueryKey = GetApiOrganizationsOrganizationslugCourtsSuspenseQueryKey>(organizationSlug: GetApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"], params?: GetApiOrganizationsOrganizationslugCourtsQueryParams, options: 
 {
-  query?: Partial<UseSuspenseQueryOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>, TData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<UseSuspenseQueryOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>, TData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
@@ -46,7 +46,7 @@ export function useGetApiOrganizationsOrganizationslugCourtsSuspense<TData = Get
           ...getApiOrganizationsOrganizationslugCourtsSuspenseQueryOptions(organizationSlug, params, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as UseSuspenseQueryOptions, queryClient) as UseSuspenseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>> & { queryKey: TQueryKey }
+         } as unknown as UseSuspenseQueryOptions, queryClient) as UseSuspenseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

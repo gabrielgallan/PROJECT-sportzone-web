@@ -111,6 +111,26 @@ export type GetApiOrganizationsOrganizationslugCourts200 = {
 /**
  * @description Default Response
 */
+export type GetApiOrganizationsOrganizationslugCourts401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type GetApiOrganizationsOrganizationslugCourts403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type GetApiOrganizationsOrganizationslugCourts404 = {
     /**
      * @type string
@@ -124,5 +144,5 @@ export type GetApiOrganizationsOrganizationslugCourtsQuery = {
     Response: GetApiOrganizationsOrganizationslugCourts200;
     PathParams: GetApiOrganizationsOrganizationslugCourtsPathParams;
     QueryParams: GetApiOrganizationsOrganizationslugCourtsQueryParams;
-    Errors: GetApiOrganizationsOrganizationslugCourts404;
+    Errors: GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404;
 };

@@ -23,6 +23,47 @@ export type GetApiOrganizationsOrganizationslug200 = {
      * @type number
     */
     courtsCount: number;
+    /**
+     * @type object
+    */
+    courtsByStatus: {
+        /**
+         * @type number
+        */
+        ONLINE: number;
+        /**
+         * @type number
+        */
+        PAUSED: number;
+        /**
+         * @type number
+        */
+        PENDING: number;
+        /**
+         * @type number
+        */
+        IN_MAINTENANCE: number;
+    };
+};
+
+/**
+ * @description Default Response
+*/
+export type GetApiOrganizationsOrganizationslug401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type GetApiOrganizationsOrganizationslug403 = {
+    /**
+     * @type string
+    */
+    message: string;
 };
 
 /**
@@ -40,5 +81,5 @@ export type GetApiOrganizationsOrganizationslugQueryResponse = GetApiOrganizatio
 export type GetApiOrganizationsOrganizationslugQuery = {
     Response: GetApiOrganizationsOrganizationslug200;
     PathParams: GetApiOrganizationsOrganizationslugPathParams;
-    Errors: GetApiOrganizationsOrganizationslug404;
+    Errors: GetApiOrganizationsOrganizationslug401 | GetApiOrganizationsOrganizationslug403 | GetApiOrganizationsOrganizationslug404;
 };

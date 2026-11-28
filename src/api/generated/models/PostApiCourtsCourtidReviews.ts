@@ -21,6 +21,26 @@ export type PostApiCourtsCourtidReviews201 = PostApiCourtsCourtidReviews201EnumK
 /**
  * @description Default Response
 */
+export type PostApiCourtsCourtidReviews401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type PostApiCourtsCourtidReviews403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type PostApiCourtsCourtidReviews404 = {
     /**
      * @type string
@@ -45,5 +65,5 @@ export type PostApiCourtsCourtidReviewsMutation = {
     Response: PostApiCourtsCourtidReviews201;
     Request: PostApiCourtsCourtidReviewsMutationRequest;
     PathParams: PostApiCourtsCourtidReviewsPathParams;
-    Errors: PostApiCourtsCourtidReviews404;
+    Errors: PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404;
 };

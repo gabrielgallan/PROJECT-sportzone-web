@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { PostApiCourtsCourtidBookingsMutationRequest, PostApiCourtsCourtidBookingsMutationResponse, PostApiCourtsCourtidBookingsPathParams, PostApiCourtsCourtidBookings404 } from "../models/PostApiCourtsCourtidBookings.ts";
+import type { PostApiCourtsCourtidBookingsMutationRequest, PostApiCourtsCourtidBookingsMutationResponse, PostApiCourtsCourtidBookingsPathParams, PostApiCourtsCourtidBookings400, PostApiCourtsCourtidBookings401, PostApiCourtsCourtidBookings404, PostApiCourtsCourtidBookings409 } from "../models/PostApiCourtsCourtidBookings.ts";
 
 function getPostApiCourtsCourtidBookingsUrl(courtId: PostApiCourtsCourtidBookingsPathParams["courtId"]) {
   const res = { method: 'POST', url: `/api/courts/${courtId}/bookings` as const }
@@ -21,6 +21,6 @@ export async function postApiCourtsCourtidBookings(courtId: PostApiCourtsCourtid
 
   const requestData = data
 
-  const res = await request<PostApiCourtsCourtidBookingsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidBookings404>, PostApiCourtsCourtidBookingsMutationRequest>({ method : "POST", url : getPostApiCourtsCourtidBookingsUrl(courtId).url.toString(), data : requestData, ... requestConfig })
+  const res = await request<PostApiCourtsCourtidBookingsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidBookings400 | PostApiCourtsCourtidBookings401 | PostApiCourtsCourtidBookings404 | PostApiCourtsCourtidBookings409>, PostApiCourtsCourtidBookingsMutationRequest>({ method : "POST", url : getPostApiCourtsCourtidBookingsUrl(courtId).url.toString(), data : requestData, ... requestConfig })
   return res.data
 }

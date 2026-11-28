@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import type { GetApiOrganizationsOrganizationslugQueryResponse, GetApiOrganizationsOrganizationslugPathParams, GetApiOrganizationsOrganizationslug404 } from "../models/GetApiOrganizationsOrganizationslug.ts";
+import type { GetApiOrganizationsOrganizationslugQueryResponse, GetApiOrganizationsOrganizationslugPathParams, GetApiOrganizationsOrganizationslug401, GetApiOrganizationsOrganizationslug403, GetApiOrganizationsOrganizationslug404 } from "../models/GetApiOrganizationsOrganizationslug.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getApiOrganizationsOrganizationslug } from "../client/getApiOrganizationsOrganizationslug.ts";
 
@@ -16,7 +16,7 @@ export type GetApiOrganizationsOrganizationslugQueryKey = ReturnType<typeof getA
 export function getApiOrganizationsOrganizationslugQueryOptions(organizationSlug: GetApiOrganizationsOrganizationslugPathParams["organizationSlug"] | undefined, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
         const queryKey = getApiOrganizationsOrganizationslugQueryKey(organizationSlug)
-        return queryOptions<GetApiOrganizationsOrganizationslugQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslug404>, GetApiOrganizationsOrganizationslugQueryResponse, typeof queryKey>({
+        return queryOptions<GetApiOrganizationsOrganizationslugQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslug401 | GetApiOrganizationsOrganizationslug403 | GetApiOrganizationsOrganizationslug404>, GetApiOrganizationsOrganizationslugQueryResponse, typeof queryKey>({
          enabled: !!(organizationSlug),
          queryKey,
          queryFn: async ({ signal }) => {
@@ -27,12 +27,12 @@ export function getApiOrganizationsOrganizationslugQueryOptions(organizationSlug
 }
 
 /**
- * @summary Get org counts
+ * @summary Get organization counts
  * {@link /api/organizations/:organizationSlug}
  */
 export function useGetApiOrganizationsOrganizationslug<TData = GetApiOrganizationsOrganizationslugQueryResponse, TQueryData = GetApiOrganizationsOrganizationslugQueryResponse, TQueryKey extends QueryKey = GetApiOrganizationsOrganizationslugQueryKey>(organizationSlug: GetApiOrganizationsOrganizationslugPathParams["organizationSlug"] | undefined, options: 
 {
-  query?: Partial<QueryObserverOptions<GetApiOrganizationsOrganizationslugQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslug404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetApiOrganizationsOrganizationslugQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslug401 | GetApiOrganizationsOrganizationslug403 | GetApiOrganizationsOrganizationslug404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
@@ -46,7 +46,7 @@ export function useGetApiOrganizationsOrganizationslug<TData = GetApiOrganizatio
           ...getApiOrganizationsOrganizationslugQueryOptions(organizationSlug, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslug404>> & { queryKey: TQueryKey }
+         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslug401 | GetApiOrganizationsOrganizationslug403 | GetApiOrganizationsOrganizationslug404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

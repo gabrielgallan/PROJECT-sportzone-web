@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { GetApiOrganizationsOrganizationslugQueryResponse, GetApiOrganizationsOrganizationslugPathParams, GetApiOrganizationsOrganizationslug404 } from "../models/GetApiOrganizationsOrganizationslug.ts";
+import type { GetApiOrganizationsOrganizationslugQueryResponse, GetApiOrganizationsOrganizationslugPathParams, GetApiOrganizationsOrganizationslug401, GetApiOrganizationsOrganizationslug403, GetApiOrganizationsOrganizationslug404 } from "../models/GetApiOrganizationsOrganizationslug.ts";
 
 function getGetApiOrganizationsOrganizationslugUrl(organizationSlug: GetApiOrganizationsOrganizationslugPathParams["organizationSlug"]) {
   const res = { method: 'GET', url: `/api/organizations/${organizationSlug}` as const }
@@ -13,7 +13,7 @@ function getGetApiOrganizationsOrganizationslugUrl(organizationSlug: GetApiOrgan
 }
 
 /**
- * @summary Get org counts
+ * @summary Get organization counts
  * {@link /api/organizations/:organizationSlug}
  */
 export async function getApiOrganizationsOrganizationslug(organizationSlug: GetApiOrganizationsOrganizationslugPathParams["organizationSlug"], config: Partial<RequestConfig> & { client?: Client } = {}) {
@@ -21,6 +21,6 @@ export async function getApiOrganizationsOrganizationslug(organizationSlug: GetA
 
 
 
-  const res = await request<GetApiOrganizationsOrganizationslugQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslug404>, unknown>({ method : "GET", url : getGetApiOrganizationsOrganizationslugUrl(organizationSlug).url.toString(), ... requestConfig })
+  const res = await request<GetApiOrganizationsOrganizationslugQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslug401 | GetApiOrganizationsOrganizationslug403 | GetApiOrganizationsOrganizationslug404>, unknown>({ method : "GET", url : getGetApiOrganizationsOrganizationslugUrl(organizationSlug).url.toString(), ... requestConfig })
   return res.data
 }

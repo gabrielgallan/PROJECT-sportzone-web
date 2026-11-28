@@ -37,14 +37,14 @@ export type GetApiOrganizationsOrganizationslugBookingsQueryParams = {
     status?: GetApiOrganizationsOrganizationslugBookingsQueryParamsStatusEnumKey;
 };
 
-export const bookingStatusEnum3 = {
+export const bookingStatusEnum4 = {
     PENDING: "PENDING",
     CONFIRMED: "CONFIRMED",
     CANCELLED: "CANCELLED",
     COMPLETED: "COMPLETED"
 } as const;
 
-export type BookingStatusEnum3Key = (typeof bookingStatusEnum3)[keyof typeof bookingStatusEnum3];
+export type BookingStatusEnum4Key = (typeof bookingStatusEnum4)[keyof typeof bookingStatusEnum4];
 
 /**
  * @description Default Response
@@ -73,7 +73,7 @@ export type GetApiOrganizationsOrganizationslugBookings200 = {
             /**
              * @type string
             */
-            status: BookingStatusEnum3Key;
+            status: BookingStatusEnum4Key;
             /**
              * @type number
             */
@@ -82,6 +82,18 @@ export type GetApiOrganizationsOrganizationslugBookings200 = {
              * @type string, date-time
             */
             createdAt: string;
+            /**
+             * @type string, date-time
+            */
+            expiresAt: string | null;
+            /**
+             * @type boolean
+            */
+            isExpired: boolean;
+            /**
+             * @type string, date-time
+            */
+            cancelledAt: string | null;
         };
         /**
          * @type object
@@ -142,6 +154,26 @@ export type GetApiOrganizationsOrganizationslugBookings400 = {
 /**
  * @description Default Response
 */
+export type GetApiOrganizationsOrganizationslugBookings401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type GetApiOrganizationsOrganizationslugBookings403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type GetApiOrganizationsOrganizationslugBookings404 = {
     /**
      * @type string
@@ -155,5 +187,5 @@ export type GetApiOrganizationsOrganizationslugBookingsQuery = {
     Response: GetApiOrganizationsOrganizationslugBookings200;
     PathParams: GetApiOrganizationsOrganizationslugBookingsPathParams;
     QueryParams: GetApiOrganizationsOrganizationslugBookingsQueryParams;
-    Errors: GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings404;
+    Errors: GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings401 | GetApiOrganizationsOrganizationslugBookings403 | GetApiOrganizationsOrganizationslugBookings404;
 };

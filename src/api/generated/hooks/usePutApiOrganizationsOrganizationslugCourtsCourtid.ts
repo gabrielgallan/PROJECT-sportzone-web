@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import type { PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest, PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, PutApiOrganizationsOrganizationslugCourtsCourtidPathParams, PutApiOrganizationsOrganizationslugCourtsCourtid404 } from "../models/PutApiOrganizationsOrganizationslugCourtsCourtid.ts";
+import type { PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest, PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, PutApiOrganizationsOrganizationslugCourtsCourtidPathParams, PutApiOrganizationsOrganizationslugCourtsCourtid401, PutApiOrganizationsOrganizationslugCourtsCourtid403, PutApiOrganizationsOrganizationslugCourtsCourtid404 } from "../models/PutApiOrganizationsOrganizationslugCourtsCourtid.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import { putApiOrganizationsOrganizationslugCourtsCourtid } from "../client/putApiOrganizationsOrganizationslugCourtsCourtid.ts";
 
@@ -16,7 +16,7 @@ export type PutApiOrganizationsOrganizationslugCourtsCourtidMutationKey = Return
 export function putApiOrganizationsOrganizationslugCourtsCourtidMutationOptions<TContext = unknown>(config: Partial<RequestConfig<PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest>> & { client?: Client } = {}) {
 
         const mutationKey = putApiOrganizationsOrganizationslugCourtsCourtidMutationKey()
-        return mutationOptions<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>({
+        return mutationOptions<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>({
           mutationKey,
           mutationFn: async({ organizationSlug, courtId, data }) => {
             return putApiOrganizationsOrganizationslugCourtsCourtid(organizationSlug, courtId, data, config)
@@ -31,7 +31,7 @@ export function putApiOrganizationsOrganizationslugCourtsCourtidMutationOptions<
  */
 export function usePutApiOrganizationsOrganizationslugCourtsCourtid<TContext>(options: 
 {
-  mutation?: UseMutationOptions<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext> & { client?: QueryClient },
   client?: Partial<RequestConfig<PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest>> & { client?: Client },
 }
  = {}) {
@@ -40,13 +40,13 @@ export function usePutApiOrganizationsOrganizationslugCourtsCourtid<TContext>(op
           const { client: queryClient, ...mutationOptions } = mutation;
           const mutationKey = mutationOptions.mutationKey ?? putApiOrganizationsOrganizationslugCourtsCourtidMutationKey()
 
-          const baseOptions = putApiOrganizationsOrganizationslugCourtsCourtidMutationOptions(config) as UseMutationOptions<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>
+          const baseOptions = putApiOrganizationsOrganizationslugCourtsCourtidMutationOptions(config) as UseMutationOptions<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>
           
 
-          return useMutation<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>({
+          return useMutation<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>({
             ...baseOptions,
             mutationKey,
             ...mutationOptions,
-          }, queryClient) as UseMutationResult<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>
+          }, queryClient) as UseMutationResult<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404>, {organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"], data: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest}, TContext>
       
 }

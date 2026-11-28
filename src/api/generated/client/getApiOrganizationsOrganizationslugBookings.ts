@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { GetApiOrganizationsOrganizationslugBookingsQueryResponse, GetApiOrganizationsOrganizationslugBookingsPathParams, GetApiOrganizationsOrganizationslugBookingsQueryParams, GetApiOrganizationsOrganizationslugBookings400, GetApiOrganizationsOrganizationslugBookings404 } from "../models/GetApiOrganizationsOrganizationslugBookings.ts";
+import type { GetApiOrganizationsOrganizationslugBookingsQueryResponse, GetApiOrganizationsOrganizationslugBookingsPathParams, GetApiOrganizationsOrganizationslugBookingsQueryParams, GetApiOrganizationsOrganizationslugBookings400, GetApiOrganizationsOrganizationslugBookings401, GetApiOrganizationsOrganizationslugBookings403, GetApiOrganizationsOrganizationslugBookings404 } from "../models/GetApiOrganizationsOrganizationslugBookings.ts";
 
 function getGetApiOrganizationsOrganizationslugBookingsUrl(organizationSlug: GetApiOrganizationsOrganizationslugBookingsPathParams["organizationSlug"]) {
   const res = { method: 'GET', url: `/api/organizations/${organizationSlug}/bookings` as const }
@@ -21,6 +21,6 @@ export async function getApiOrganizationsOrganizationslugBookings(organizationSl
 
 
 
-  const res = await request<GetApiOrganizationsOrganizationslugBookingsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings404>, unknown>({ method : "GET", url : getGetApiOrganizationsOrganizationslugBookingsUrl(organizationSlug).url.toString(), params, ... requestConfig })
+  const res = await request<GetApiOrganizationsOrganizationslugBookingsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugBookings400 | GetApiOrganizationsOrganizationslugBookings401 | GetApiOrganizationsOrganizationslugBookings403 | GetApiOrganizationsOrganizationslugBookings404>, unknown>({ method : "GET", url : getGetApiOrganizationsOrganizationslugBookingsUrl(organizationSlug).url.toString(), params, ... requestConfig })
   return res.data
 }

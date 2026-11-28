@@ -25,6 +25,26 @@ export type PutApiOrganizationsOrganizationslugCourtsCourtid204 = PutApiOrganiza
 /**
  * @description Default Response
 */
+export type PutApiOrganizationsOrganizationslugCourtsCourtid401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type PutApiOrganizationsOrganizationslugCourtsCourtid403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type PutApiOrganizationsOrganizationslugCourtsCourtid404 = {
     /**
      * @type string
@@ -34,33 +54,65 @@ export type PutApiOrganizationsOrganizationslugCourtsCourtid404 = {
 
 export type PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest = {
     /**
-     * @type string
-    */
-    name: string;
-    /**
+     * @minLength 1
      * @type string | undefined
     */
-    description?: string;
+    name?: string;
     /**
-     * @type array
+     * @type string
     */
-    imagesIds: string[];
+    description?: string | null;
+    /**
+     * @minLength 1
+     * @type string | undefined
+    */
+    address?: string;
+    /**
+     * @minLength -90
+     * @maxLength 90
+     * @type number | undefined
+    */
+    latitude?: number;
+    /**
+     * @minLength -180
+     * @maxLength 180
+     * @type number | undefined
+    */
+    longitude?: number;
+    /**
+     * @minLength 0
+     * @maxLength 2147483647
+     * @type integer | undefined
+    */
+    pricePerHour?: number;
+    /**
+     * @type string | undefined, uuid
+    */
+    coverImageId?: string;
+    /**
+     * @type array | undefined
+    */
+    imagesIds?: string[];
     /**
      * @type array | undefined
     */
     sportIds?: string[];
     /**
-     * @type number
+     * @minLength 0
+     * @maxLength 1439
+     * @type integer | undefined
     */
-    opensAtInMinutes: number;
+    opensAtInMinutes?: number;
     /**
-     * @type number
+     * @minLength 1
+     * @maxLength 1440
+     * @type integer | undefined
     */
-    closesAtInMinutes: number;
+    closesAtInMinutes?: number;
     /**
-     * @type array
+     * @type array | undefined
     */
-    weekDays: number[];
+    weekDays?: number[];
 };
 
 export type PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse = PutApiOrganizationsOrganizationslugCourtsCourtid204;
@@ -69,5 +121,5 @@ export type PutApiOrganizationsOrganizationslugCourtsCourtidMutation = {
     Response: PutApiOrganizationsOrganizationslugCourtsCourtid204;
     Request: PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest;
     PathParams: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams;
-    Errors: PutApiOrganizationsOrganizationslugCourtsCourtid404;
+    Errors: PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404;
 };

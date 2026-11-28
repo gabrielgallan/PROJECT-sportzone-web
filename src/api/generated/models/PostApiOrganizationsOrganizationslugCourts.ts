@@ -21,6 +21,26 @@ export type PostApiOrganizationsOrganizationslugCourts201 = PostApiOrganizations
 /**
  * @description Default Response
 */
+export type PostApiOrganizationsOrganizationslugCourts401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type PostApiOrganizationsOrganizationslugCourts403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type PostApiOrganizationsOrganizationslugCourts404 = {
     /**
      * @type string
@@ -30,35 +50,39 @@ export type PostApiOrganizationsOrganizationslugCourts404 = {
 
 export type PostApiOrganizationsOrganizationslugCourtsMutationRequest = {
     /**
+     * @minLength 1
      * @type string
     */
     name: string;
     /**
-     * @type string | undefined
+     * @type string
     */
-    description?: string;
+    description?: string | null;
     /**
+     * @minLength 1
      * @type string
     */
     address: string;
     /**
+     * @minLength -90
+     * @maxLength 90
      * @type number
     */
     latitude: number;
     /**
+     * @minLength -180
+     * @maxLength 180
      * @type number
     */
     longitude: number;
     /**
-     * @type number
+     * @minLength 0
+     * @maxLength 2147483647
+     * @type integer
     */
-    opensAtInMinutes: number;
+    pricePerHour: number;
     /**
-     * @type number
-    */
-    closesAtInMinutes: number;
-    /**
-     * @type string
+     * @type string, uuid
     */
     coverImageId: string;
     /**
@@ -70,9 +94,17 @@ export type PostApiOrganizationsOrganizationslugCourtsMutationRequest = {
     */
     sportIds?: string[];
     /**
-     * @type number
+     * @minLength 0
+     * @maxLength 1439
+     * @type integer
     */
-    pricePerHour: number;
+    opensAtInMinutes: number;
+    /**
+     * @minLength 1
+     * @maxLength 1440
+     * @type integer
+    */
+    closesAtInMinutes: number;
     /**
      * @type array
     */
@@ -85,5 +117,5 @@ export type PostApiOrganizationsOrganizationslugCourtsMutation = {
     Response: PostApiOrganizationsOrganizationslugCourts201;
     Request: PostApiOrganizationsOrganizationslugCourtsMutationRequest;
     PathParams: PostApiOrganizationsOrganizationslugCourtsPathParams;
-    Errors: PostApiOrganizationsOrganizationslugCourts404;
+    Errors: PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404;
 };

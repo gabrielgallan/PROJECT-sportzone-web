@@ -10,6 +10,8 @@ export default defineConfig({
 	},
 	output: {
 		path: './src/api/generated',
+		format: false,
+		lint: false,
 	},
 	plugins: [
 		pluginOas(),

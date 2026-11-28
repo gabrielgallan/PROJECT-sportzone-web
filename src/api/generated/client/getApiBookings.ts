@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { GetApiBookingsQueryResponse, GetApiBookingsQueryParams, GetApiBookings400, GetApiBookings404 } from "../models/GetApiBookings.ts";
+import type { GetApiBookingsQueryResponse, GetApiBookingsQueryParams, GetApiBookings400, GetApiBookings401, GetApiBookings403, GetApiBookings404 } from "../models/GetApiBookings.ts";
 
 function getGetApiBookingsUrl() {
   const res = { method: 'GET', url: `/api/bookings` as const }
@@ -21,6 +21,6 @@ export async function getApiBookings(params?: GetApiBookingsQueryParams, config:
 
 
 
-  const res = await request<GetApiBookingsQueryResponse, ResponseErrorConfig<GetApiBookings400 | GetApiBookings404>, unknown>({ method : "GET", url : getGetApiBookingsUrl().url.toString(), params, ... requestConfig })
+  const res = await request<GetApiBookingsQueryResponse, ResponseErrorConfig<GetApiBookings400 | GetApiBookings401 | GetApiBookings403 | GetApiBookings404>, unknown>({ method : "GET", url : getGetApiBookingsUrl().url.toString(), params, ... requestConfig })
   return res.data
 }

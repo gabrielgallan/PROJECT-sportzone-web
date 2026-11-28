@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { GetApiOrganizationsOrganizationslugCourtsQueryResponse, GetApiOrganizationsOrganizationslugCourtsPathParams, GetApiOrganizationsOrganizationslugCourtsQueryParams, GetApiOrganizationsOrganizationslugCourts404 } from "../models/GetApiOrganizationsOrganizationslugCourts.ts";
+import type { GetApiOrganizationsOrganizationslugCourtsQueryResponse, GetApiOrganizationsOrganizationslugCourtsPathParams, GetApiOrganizationsOrganizationslugCourtsQueryParams, GetApiOrganizationsOrganizationslugCourts401, GetApiOrganizationsOrganizationslugCourts403, GetApiOrganizationsOrganizationslugCourts404 } from "../models/GetApiOrganizationsOrganizationslugCourts.ts";
 
 function getGetApiOrganizationsOrganizationslugCourtsUrl(organizationSlug: GetApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"]) {
   const res = { method: 'GET', url: `/api/organizations/${organizationSlug}/courts` as const }
@@ -21,6 +21,6 @@ export async function getApiOrganizationsOrganizationslugCourts(organizationSlug
 
 
 
-  const res = await request<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>, unknown>({ method : "GET", url : getGetApiOrganizationsOrganizationslugCourtsUrl(organizationSlug).url.toString(), params, ... requestConfig })
+  const res = await request<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>, unknown>({ method : "GET", url : getGetApiOrganizationsOrganizationslugCourtsUrl(organizationSlug).url.toString(), params, ... requestConfig })
   return res.data
 }

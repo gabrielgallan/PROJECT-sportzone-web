@@ -10,7 +10,7 @@ export type GetApiCourtsCourtidTimeSlotsDatePathParams = {
     */
     courtId: string;
     /**
-     * @type string
+     * @type string, date
     */
     date: string;
 };

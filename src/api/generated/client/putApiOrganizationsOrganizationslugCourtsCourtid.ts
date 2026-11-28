@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest, PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, PutApiOrganizationsOrganizationslugCourtsCourtidPathParams, PutApiOrganizationsOrganizationslugCourtsCourtid404 } from "../models/PutApiOrganizationsOrganizationslugCourtsCourtid.ts";
+import type { PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest, PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, PutApiOrganizationsOrganizationslugCourtsCourtidPathParams, PutApiOrganizationsOrganizationslugCourtsCourtid401, PutApiOrganizationsOrganizationslugCourtsCourtid403, PutApiOrganizationsOrganizationslugCourtsCourtid404 } from "../models/PutApiOrganizationsOrganizationslugCourtsCourtid.ts";
 
 function getPutApiOrganizationsOrganizationslugCourtsCourtidUrl(organizationSlug: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["organizationSlug"], courtId: PutApiOrganizationsOrganizationslugCourtsCourtidPathParams["courtId"]) {
   const res = { method: 'PUT', url: `/api/organizations/${organizationSlug}/courts/${courtId}` as const }
@@ -21,6 +21,6 @@ export async function putApiOrganizationsOrganizationslugCourtsCourtid(organizat
 
   const requestData = data
 
-  const res = await request<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid404>, PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest>({ method : "PUT", url : getPutApiOrganizationsOrganizationslugCourtsCourtidUrl(organizationSlug, courtId).url.toString(), data : requestData, ... requestConfig })
+  const res = await request<PutApiOrganizationsOrganizationslugCourtsCourtidMutationResponse, ResponseErrorConfig<PutApiOrganizationsOrganizationslugCourtsCourtid401 | PutApiOrganizationsOrganizationslugCourtsCourtid403 | PutApiOrganizationsOrganizationslugCourtsCourtid404>, PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest>({ method : "PUT", url : getPutApiOrganizationsOrganizationslugCourtsCourtidUrl(organizationSlug, courtId).url.toString(), data : requestData, ... requestConfig })
   return res.data
 }

@@ -30,14 +30,14 @@ export type GetApiBookingsQueryParams = {
     status?: GetApiBookingsQueryParamsStatusEnumKey;
 };
 
-export const bookingStatusEnum = {
+export const bookingStatusEnum2 = {
     PENDING: "PENDING",
     CONFIRMED: "CONFIRMED",
     CANCELLED: "CANCELLED",
     COMPLETED: "COMPLETED"
 } as const;
 
-export type BookingStatusEnumKey = (typeof bookingStatusEnum)[keyof typeof bookingStatusEnum];
+export type BookingStatusEnum2Key = (typeof bookingStatusEnum2)[keyof typeof bookingStatusEnum2];
 
 /**
  * @description Default Response
@@ -66,7 +66,7 @@ export type GetApiBookings200 = {
             /**
              * @type string
             */
-            status: BookingStatusEnumKey;
+            status: BookingStatusEnum2Key;
             /**
              * @type number
             */
@@ -75,6 +75,18 @@ export type GetApiBookings200 = {
              * @type string, date-time
             */
             createdAt: string;
+            /**
+             * @type string, date-time
+            */
+            expiresAt: string | null;
+            /**
+             * @type boolean
+            */
+            isExpired: boolean;
+            /**
+             * @type string, date-time
+            */
+            cancelledAt: string | null;
         };
         /**
          * @type object
@@ -130,6 +142,26 @@ export type GetApiBookings400 = {
 /**
  * @description Default Response
 */
+export type GetApiBookings401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type GetApiBookings403 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
 export type GetApiBookings404 = {
     /**
      * @type string
@@ -142,5 +174,5 @@ export type GetApiBookingsQueryResponse = GetApiBookings200;
 export type GetApiBookingsQuery = {
     Response: GetApiBookings200;
     QueryParams: GetApiBookingsQueryParams;
-    Errors: GetApiBookings400 | GetApiBookings404;
+    Errors: GetApiBookings400 | GetApiBookings401 | GetApiBookings403 | GetApiBookings404;
 };

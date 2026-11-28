@@ -11,6 +11,15 @@ export type GetApiCourtsCourtidPathParams = {
     courtId: string;
 };
 
+export const courtStatusEnum2 = {
+    PENDING: "PENDING",
+    ONLINE: "ONLINE",
+    PAUSED: "PAUSED",
+    IN_MAINTENANCE: "IN_MAINTENANCE"
+} as const;
+
+export type CourtStatusEnum2Key = (typeof courtStatusEnum2)[keyof typeof courtStatusEnum2];
+
 /**
  * @description Default Response
 */
@@ -23,6 +32,10 @@ export type GetApiCourtsCourtid200 = {
          * @type string
         */
         courtId: string;
+        /**
+         * @type string
+        */
+        status: CourtStatusEnum2Key;
         /**
          * @type string
         */

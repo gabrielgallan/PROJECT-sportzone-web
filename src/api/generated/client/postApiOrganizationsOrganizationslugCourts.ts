@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { PostApiOrganizationsOrganizationslugCourtsMutationRequest, PostApiOrganizationsOrganizationslugCourtsMutationResponse, PostApiOrganizationsOrganizationslugCourtsPathParams, PostApiOrganizationsOrganizationslugCourts404 } from "../models/PostApiOrganizationsOrganizationslugCourts.ts";
+import type { PostApiOrganizationsOrganizationslugCourtsMutationRequest, PostApiOrganizationsOrganizationslugCourtsMutationResponse, PostApiOrganizationsOrganizationslugCourtsPathParams, PostApiOrganizationsOrganizationslugCourts401, PostApiOrganizationsOrganizationslugCourts403, PostApiOrganizationsOrganizationslugCourts404 } from "../models/PostApiOrganizationsOrganizationslugCourts.ts";
 
 function getPostApiOrganizationsOrganizationslugCourtsUrl(organizationSlug: PostApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"]) {
   const res = { method: 'POST', url: `/api/organizations/${organizationSlug}/courts` as const }
@@ -21,6 +21,6 @@ export async function postApiOrganizationsOrganizationslugCourts(organizationSlu
 
   const requestData = data
 
-  const res = await request<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts404>, PostApiOrganizationsOrganizationslugCourtsMutationRequest>({ method : "POST", url : getPostApiOrganizationsOrganizationslugCourtsUrl(organizationSlug).url.toString(), data : requestData, ... requestConfig })
+  const res = await request<PostApiOrganizationsOrganizationslugCourtsMutationResponse, ResponseErrorConfig<PostApiOrganizationsOrganizationslugCourts401 | PostApiOrganizationsOrganizationslugCourts403 | PostApiOrganizationsOrganizationslugCourts404>, PostApiOrganizationsOrganizationslugCourtsMutationRequest>({ method : "POST", url : getPostApiOrganizationsOrganizationslugCourtsUrl(organizationSlug).url.toString(), data : requestData, ... requestConfig })
   return res.data
 }

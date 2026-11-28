@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import type { GetApiBookingsBookingidQueryResponse, GetApiBookingsBookingidPathParams, GetApiBookingsBookingid404 } from "../models/GetApiBookingsBookingid.ts";
+import type { GetApiBookingsBookingidQueryResponse, GetApiBookingsBookingidPathParams, GetApiBookingsBookingid401, GetApiBookingsBookingid403, GetApiBookingsBookingid404 } from "../models/GetApiBookingsBookingid.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getApiBookingsBookingid } from "../client/getApiBookingsBookingid.ts";
 
@@ -16,7 +16,7 @@ export type GetApiBookingsBookingidQueryKey = ReturnType<typeof getApiBookingsBo
 export function getApiBookingsBookingidQueryOptions(bookingId: GetApiBookingsBookingidPathParams["bookingId"] | undefined, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
         const queryKey = getApiBookingsBookingidQueryKey(bookingId)
-        return queryOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid404>, GetApiBookingsBookingidQueryResponse, typeof queryKey>({
+        return queryOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404>, GetApiBookingsBookingidQueryResponse, typeof queryKey>({
          enabled: !!(bookingId),
          queryKey,
          queryFn: async ({ signal }) => {
@@ -32,7 +32,7 @@ export function getApiBookingsBookingidQueryOptions(bookingId: GetApiBookingsBoo
  */
 export function useGetApiBookingsBookingid<TData = GetApiBookingsBookingidQueryResponse, TQueryData = GetApiBookingsBookingidQueryResponse, TQueryKey extends QueryKey = GetApiBookingsBookingidQueryKey>(bookingId: GetApiBookingsBookingidPathParams["bookingId"] | undefined, options: 
 {
-  query?: Partial<QueryObserverOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetApiBookingsBookingidQueryResponse, ResponseErrorConfig<GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
@@ -46,7 +46,7 @@ export function useGetApiBookingsBookingid<TData = GetApiBookingsBookingidQueryR
           ...getApiBookingsBookingidQueryOptions(bookingId, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiBookingsBookingid404>> & { queryKey: TQueryKey }
+         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiBookingsBookingid401 | GetApiBookingsBookingid403 | GetApiBookingsBookingid404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

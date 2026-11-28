@@ -5,7 +5,7 @@
 
 import type { Client, RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import type { GetApiOrganizationsOrganizationslugCourtsQueryResponse, GetApiOrganizationsOrganizationslugCourtsPathParams, GetApiOrganizationsOrganizationslugCourtsQueryParams, GetApiOrganizationsOrganizationslugCourts404 } from "../models/GetApiOrganizationsOrganizationslugCourts.ts";
+import type { GetApiOrganizationsOrganizationslugCourtsQueryResponse, GetApiOrganizationsOrganizationslugCourtsPathParams, GetApiOrganizationsOrganizationslugCourtsQueryParams, GetApiOrganizationsOrganizationslugCourts401, GetApiOrganizationsOrganizationslugCourts403, GetApiOrganizationsOrganizationslugCourts404 } from "../models/GetApiOrganizationsOrganizationslugCourts.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getApiOrganizationsOrganizationslugCourts } from "../client/getApiOrganizationsOrganizationslugCourts.ts";
 
@@ -16,7 +16,7 @@ export type GetApiOrganizationsOrganizationslugCourtsQueryKey = ReturnType<typeo
 export function getApiOrganizationsOrganizationslugCourtsQueryOptions(organizationSlug: GetApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"] | undefined, params?: GetApiOrganizationsOrganizationslugCourtsQueryParams, config: Partial<RequestConfig> & { client?: Client } = {}) {
 
         const queryKey = getApiOrganizationsOrganizationslugCourtsQueryKey(organizationSlug, params)
-        return queryOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>, GetApiOrganizationsOrganizationslugCourtsQueryResponse, typeof queryKey>({
+        return queryOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>, GetApiOrganizationsOrganizationslugCourtsQueryResponse, typeof queryKey>({
          enabled: !!(organizationSlug),
          queryKey,
          queryFn: async ({ signal }) => {
@@ -32,7 +32,7 @@ export function getApiOrganizationsOrganizationslugCourtsQueryOptions(organizati
  */
 export function useGetApiOrganizationsOrganizationslugCourts<TData = GetApiOrganizationsOrganizationslugCourtsQueryResponse, TQueryData = GetApiOrganizationsOrganizationslugCourtsQueryResponse, TQueryKey extends QueryKey = GetApiOrganizationsOrganizationslugCourtsQueryKey>(organizationSlug: GetApiOrganizationsOrganizationslugCourtsPathParams["organizationSlug"] | undefined, params?: GetApiOrganizationsOrganizationslugCourtsQueryParams, options: 
 {
-  query?: Partial<QueryObserverOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetApiOrganizationsOrganizationslugCourtsQueryResponse, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<RequestConfig> & { client?: Client }
 }
  = {}) {
@@ -46,7 +46,7 @@ export function useGetApiOrganizationsOrganizationslugCourts<TData = GetApiOrgan
           ...getApiOrganizationsOrganizationslugCourtsQueryOptions(organizationSlug, params, config),
           ...resolvedOptions,
           queryKey,
-         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts404>> & { queryKey: TQueryKey }
+         } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<GetApiOrganizationsOrganizationslugCourts401 | GetApiOrganizationsOrganizationslugCourts403 | GetApiOrganizationsOrganizationslugCourts404>> & { queryKey: TQueryKey }
 
          query.queryKey = queryKey as TQueryKey
 

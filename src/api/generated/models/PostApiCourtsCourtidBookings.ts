@@ -11,17 +11,50 @@ export type PostApiCourtsCourtidBookingsPathParams = {
     courtId: string;
 };
 
-export type PostApiCourtsCourtidBookings201EnumKey = never;
+/**
+ * @description Default Response
+*/
+export type PostApiCourtsCourtidBookings201 = {
+    /**
+     * @type string
+    */
+    bookingId: string;
+};
 
 /**
  * @description Default Response
 */
-export type PostApiCourtsCourtidBookings201 = PostApiCourtsCourtidBookings201EnumKey | null;
+export type PostApiCourtsCourtidBookings400 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type PostApiCourtsCourtidBookings401 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
 
 /**
  * @description Default Response
 */
 export type PostApiCourtsCourtidBookings404 = {
+    /**
+     * @type string
+    */
+    message: string;
+};
+
+/**
+ * @description Default Response
+*/
+export type PostApiCourtsCourtidBookings409 = {
     /**
      * @type string
     */
@@ -39,5 +72,5 @@ export type PostApiCourtsCourtidBookingsMutation = {
     Response: PostApiCourtsCourtidBookings201;
     Request: PostApiCourtsCourtidBookingsMutationRequest;
     PathParams: PostApiCourtsCourtidBookingsPathParams;
-    Errors: PostApiCourtsCourtidBookings404;
+    Errors: PostApiCourtsCourtidBookings400 | PostApiCourtsCourtidBookings401 | PostApiCourtsCourtidBookings404 | PostApiCourtsCourtidBookings409;
 };

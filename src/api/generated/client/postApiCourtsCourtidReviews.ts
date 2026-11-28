@@ -5,7 +5,7 @@
 
 import fetch from "@/api/client.ts";
 import type { Client, RequestConfig, ResponseErrorConfig } from "@/api/client.ts";
-import type { PostApiCourtsCourtidReviewsMutationRequest, PostApiCourtsCourtidReviewsMutationResponse, PostApiCourtsCourtidReviewsPathParams, PostApiCourtsCourtidReviews404 } from "../models/PostApiCourtsCourtidReviews.ts";
+import type { PostApiCourtsCourtidReviewsMutationRequest, PostApiCourtsCourtidReviewsMutationResponse, PostApiCourtsCourtidReviewsPathParams, PostApiCourtsCourtidReviews401, PostApiCourtsCourtidReviews403, PostApiCourtsCourtidReviews404 } from "../models/PostApiCourtsCourtidReviews.ts";
 
 function getPostApiCourtsCourtidReviewsUrl(courtId: PostApiCourtsCourtidReviewsPathParams["courtId"]) {
   const res = { method: 'POST', url: `/api/courts/${courtId}/reviews` as const }
@@ -21,6 +21,6 @@ export async function postApiCourtsCourtidReviews(courtId: PostApiCourtsCourtidR
 
   const requestData = data
 
-  const res = await request<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews404>, PostApiCourtsCourtidReviewsMutationRequest>({ method : "POST", url : getPostApiCourtsCourtidReviewsUrl(courtId).url.toString(), data : requestData, ... requestConfig })
+  const res = await request<PostApiCourtsCourtidReviewsMutationResponse, ResponseErrorConfig<PostApiCourtsCourtidReviews401 | PostApiCourtsCourtidReviews403 | PostApiCourtsCourtidReviews404>, PostApiCourtsCourtidReviewsMutationRequest>({ method : "POST", url : getPostApiCourtsCourtidReviewsUrl(courtId).url.toString(), data : requestData, ... requestConfig })
   return res.data
 }

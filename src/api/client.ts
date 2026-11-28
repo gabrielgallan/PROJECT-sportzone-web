@@ -1,3 +1,7 @@
+import type { Client, RequestConfig, ResponseConfig } from '@kubb/plugin-client/clients/axios'
+
+export type { Client, RequestConfig, ResponseErrorConfig } from '@kubb/plugin-client/clients/axios'
+
 import axios from 'axios'
 import Cookies from 'js-cookie'
 import { env } from '@/env'
@@ -16,4 +20,9 @@ api.interceptors.request.use((config) => {
 	return config
 })
 
-export default api
+const client: Client = <TResponseData, _TError = unknown, TRequestData = unknown>(
+	config: RequestConfig<TRequestData>
+): Promise<ResponseConfig<TResponseData>> =>
+	api.request<TResponseData, ResponseConfig<TResponseData>>(config)
+
+export default client

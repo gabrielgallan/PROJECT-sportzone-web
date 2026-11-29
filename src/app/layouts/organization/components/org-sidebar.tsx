@@ -1,5 +1,5 @@
 import { Box, ChartArea, HelpCircle, Plus, Tickets, Users } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useParams } from 'react-router-dom'
 import {
 	Sidebar,
 	SidebarContent,
@@ -10,7 +10,9 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
+	useSidebar,
 } from '@/components/ui/sidebar'
+import { useOrganization } from '../organization-context'
 import { OrganizationSwitcher } from './org-switcher'
 
 const sidebarGroups = [
@@ -52,20 +54,29 @@ const sidebarGroups = [
 ]
 
 export function OrganizationSidebar() {
+	const { slug } = useParams()
+	const { setOpenMobile } = useSidebar()
+	const { isOwner } = useOrganization()
 	return (
 		<Sidebar>
 			<SidebarHeader className="space-y-2">
 				<OrganizationSwitcher />
 
-				<SidebarMenuItem className="flex items-center gap-2">
-					<SidebarMenuButton
-						tooltip="Register Court"
-						className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
-					>
-						<Plus />
-						<span className="font-semibold">Register Court</span>
-					</SidebarMenuButton>
-				</SidebarMenuItem>
+				{isOwner && (
+					<SidebarMenu>
+						<SidebarMenuItem>
+							<SidebarMenuButton asChild tooltip="Register Court">
+								<NavLink
+									to={`/organizations/${slug}/courts?new=true`}
+									onClick={() => setOpenMobile(false)}
+								>
+									<Plus />
+									<span>Register Court</span>
+								</NavLink>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					</SidebarMenu>
+				)}
 			</SidebarHeader>
 			<SidebarContent className="flex flex-col gap-5">
 				{sidebarGroups.map((group) => {
@@ -74,21 +85,25 @@ export function OrganizationSidebar() {
 							<SidebarGroupLabel>{group.label}</SidebarGroupLabel>
 							<SidebarGroupContent>
 								<SidebarMenu className="flex flex-col gap-2">
-									{group.items.map((item) => (
-										<SidebarMenuItem key={item.title}>
-											<SidebarMenuButton asChild tooltip={item.title}>
-												<NavLink
-													to={item.url}
-													className={({ isActive }) =>
-														isActive ? 'bg-accent text-accent-foreground' : ''
-													}
-												>
-													{item.icon && <item.icon />}
-													<span>{item.title}</span>
-												</NavLink>
-											</SidebarMenuButton>
-										</SidebarMenuItem>
-									))}
+									{group.items
+										.filter((item) => isOwner || item.title !== 'Members')
+										.map((item) => (
+											<SidebarMenuItem key={item.title}>
+												<SidebarMenuButton asChild tooltip={item.title}>
+													<NavLink
+														to={`/organizations/${slug}${item.url ? `/${item.url}` : ''}`}
+														end={item.url === ''}
+														onClick={() => setOpenMobile(false)}
+														className={({ isActive }) =>
+															isActive ? 'bg-accent text-accent-foreground' : ''
+														}
+													>
+														{item.icon && <item.icon />}
+														<span>{item.title}</span>
+													</NavLink>
+												</SidebarMenuButton>
+											</SidebarMenuItem>
+										))}
 								</SidebarMenu>
 							</SidebarGroupContent>
 						</SidebarGroup>

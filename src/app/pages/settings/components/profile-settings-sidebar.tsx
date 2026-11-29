@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import {
 	type DataRoleEnumKey,
 	type GetApiOrganizations200,
-	useGetApiOrganizations,
 	useGetApiOrganizationsOrganizationslug,
 	useGetApiProfile,
 } from '@/api/generated'
+import { CreateOrganizationDialog } from '@/components/create-organization-dialog'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { Separator } from '@/components/ui/separator'
+import { useOrganizations } from '@/hooks/use-organizations'
+import { apiErrorMessage } from '@/lib/api-error'
 import { EditProfileDialog } from './edit-profile-dialog'
 
 interface OrganizationCardProps {
@@ -74,7 +76,7 @@ const roleTextMap: Record<DataRoleEnumKey, string> = {
 
 export function ProfileSettingsSidebar() {
 	const { data: profile } = useGetApiProfile()
-	const { data: orgResponse, error: orgError } = useGetApiOrganizations()
+	const { data: orgResponse, error: orgError } = useOrganizations()
 
 	return (
 		<Card>
@@ -108,7 +110,7 @@ export function ProfileSettingsSidebar() {
 								<TriangleAlert />
 								<AlertTitle>Failed to load organizations!</AlertTitle>
 								<AlertDescription>
-									<p>{orgError.response?.data.message ?? 'Internal server error'}</p>
+									<p>{apiErrorMessage(orgError, 'Could not load organizations.')}</p>
 								</AlertDescription>
 							</Alert>
 						)}
@@ -116,6 +118,11 @@ export function ProfileSettingsSidebar() {
 						{orgResponse?.data && (
 							<div>
 								<span className="font-semibold text-base">Organizations</span>
+								<CreateOrganizationDialog>
+									<Button variant="outline" className="w-full mt-2">
+										New organization
+									</Button>
+								</CreateOrganizationDialog>
 
 								<div className="mt-2 space-y-2">
 									<div>

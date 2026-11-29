@@ -4,7 +4,6 @@ import { QueryFeedback } from '@/components/query-feedback'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
 	Field,
-	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
@@ -29,6 +28,9 @@ interface CourtDetailsFieldsProps {
 	onSportsChange: (ids: string[]) => void
 }
 
+const numericInputClassName =
+	'[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+
 export function CourtDetailsFields({
 	register,
 	errors,
@@ -41,13 +43,11 @@ export function CourtDetailsFields({
 		<FieldGroup>
 			<FieldSet disabled={disabled}>
 				<FieldLegend>Court details</FieldLegend>
-				<FieldDescription>Give customers a clear picture of your court.</FieldDescription>
 				<div className="grid gap-4 sm:grid-cols-[1fr_180px]">
 					<Field data-invalid={!!errors.name}>
 						<FieldLabel htmlFor="court-name">Name</FieldLabel>
 						<Input
 							id="court-name"
-							placeholder="e.g. Indoor court 01"
 							aria-invalid={!!errors.name}
 							aria-describedby={errors.name ? 'court-name-error' : undefined}
 							{...register('name')}
@@ -63,6 +63,8 @@ export function CourtDetailsFields({
 							<InputGroupInput
 								id="court-price"
 								type="number"
+								inputMode="decimal"
+								className={numericInputClassName}
 								min="0"
 								step="0.01"
 								aria-invalid={!!errors.price}
@@ -79,7 +81,6 @@ export function CourtDetailsFields({
 					</FieldLabel>
 					<Textarea
 						id="court-description"
-						placeholder="Surface, facilities and anything customers should know…"
 						className="min-h-24 resize-y"
 						{...register('description')}
 					/>
@@ -91,7 +92,6 @@ export function CourtDetailsFields({
 					<FieldLabel htmlFor="court-address">Address</FieldLabel>
 					<Input
 						id="court-address"
-						placeholder="Street, number, neighborhood and city"
 						aria-invalid={!!errors.address}
 						aria-describedby={errors.address ? 'court-address-error' : undefined}
 						{...register('address')}
@@ -106,10 +106,11 @@ export function CourtDetailsFields({
 						<Input
 							id="court-latitude"
 							type="number"
+							inputMode="decimal"
+							className={numericInputClassName}
 							step="any"
-							placeholder="-23.5505"
 							aria-invalid={!!errors.latitude}
-							aria-describedby={errors.latitude ? 'court-latitude-error' : 'court-coordinates-help'}
+							aria-describedby={errors.latitude ? 'court-latitude-error' : undefined}
 							{...register('latitude', { valueAsNumber: true })}
 						/>
 						{errors.latitude && (
@@ -121,12 +122,11 @@ export function CourtDetailsFields({
 						<Input
 							id="court-longitude"
 							type="number"
+							inputMode="decimal"
+							className={numericInputClassName}
 							step="any"
-							placeholder="-46.6333"
 							aria-invalid={!!errors.longitude}
-							aria-describedby={
-								errors.longitude ? 'court-longitude-error' : 'court-coordinates-help'
-							}
+							aria-describedby={errors.longitude ? 'court-longitude-error' : undefined}
 							{...register('longitude', { valueAsNumber: true })}
 						/>
 						{errors.longitude && (
@@ -134,16 +134,9 @@ export function CourtDetailsFields({
 						)}
 					</Field>
 				</div>
-				<FieldDescription id="court-coordinates-help">
-					Copy the coordinates from your map so customers can find the court.
-				</FieldDescription>
 			</FieldSet>
 			<FieldSet disabled={disabled}>
 				<FieldLegend>Sports</FieldLegend>
-				<FieldDescription>
-					Select the sports offered at this court.{' '}
-					{sportIds.length > 0 && `${sportIds.length} selected.`}
-				</FieldDescription>
 				{sports.isPending ? (
 					<QueryFeedback loading />
 				) : sports.isError ? (

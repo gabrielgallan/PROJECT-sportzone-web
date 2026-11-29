@@ -351,8 +351,7 @@ export function CourtManagementForm({
 							Court status<Badge variant="secondary">{court.status.replaceAll('_', ' ')}</Badge>
 						</div>
 						<p className="text-sm text-muted-foreground">
-							Pausing or maintenance does not cancel existing bookings. Save detail changes before
-							changing status.
+							Save your changes before updating status. Existing bookings are kept.
 						</p>
 						<div className="flex flex-wrap gap-2">
 							{(['ONLINE', 'PAUSED', 'IN_MAINTENANCE'] as const)

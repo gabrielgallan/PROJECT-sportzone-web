@@ -80,10 +80,6 @@ export function CourtImageFields({
 	return (
 		<FieldSet disabled={disabled}>
 			<FieldLegend>Court photos</FieldLegend>
-			<FieldDescription>
-				Your first photo becomes the cover shown in Discover. You can choose another cover at any
-				time.
-			</FieldDescription>
 			<Field className="rounded-lg border border-dashed p-4" data-invalid={!!error}>
 				<FieldLabel htmlFor="court-images">Add photos</FieldLabel>
 				<Input
@@ -99,7 +95,7 @@ export function CourtImageFields({
 					}}
 				/>
 				<FieldDescription id="court-images-help">
-					JPG, PNG or WebP, up to 5 MB per photo. You can select several files.
+					JPG, PNG or WebP. Max 5 MB per photo.
 				</FieldDescription>
 			</Field>
 			{progress && (
@@ -115,9 +111,6 @@ export function CourtImageFields({
 				<div className="flex flex-col items-center gap-2 rounded-lg border bg-muted/20 px-4 py-8 text-center">
 					<ImageIcon className="size-7 text-muted-foreground" aria-hidden="true" />
 					<p className="text-sm font-medium">No photos yet</p>
-					<p className="max-w-xs text-sm text-muted-foreground">
-						Add a photo so customers can recognize your court.
-					</p>
 				</div>
 			) : (
 				<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -184,8 +177,7 @@ export function CourtImageFields({
 			)}
 			{!!images.length && (
 				<FieldDescription>
-					{images.length} photo{images.length === 1 ? '' : 's'} added. Removing a photo here only
-					updates this court when you save.
+					The first photo is the default cover. Photo changes apply when you save.
 				</FieldDescription>
 			)}
 		</FieldSet>

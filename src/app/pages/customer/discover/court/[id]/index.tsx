@@ -5,6 +5,7 @@ import { PageTitle } from '@/components/page-title'
 import { QueryFeedback } from '@/components/query-feedback'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { formatRating } from '@/lib/format-rating'
 import { BookCourtDialog } from './components/book-court-dialog'
 import { CourtImageCarousel } from './components/court-images-carousel'
 import { CourtLocationMap } from './components/court-location-map'
@@ -56,7 +57,7 @@ export function CourtDetailsPage() {
 							<div className="flex items-center gap-2 text-sm">
 								<div className="flex items-center gap-1 font-medium text-foreground">
 									<Star className="size-4 fill-primary text-primary" />
-									<span>{data.court.rating}</span>
+									<span>{formatRating(data.court.rating)}</span>
 								</div>
 
 								<span className="text-xs md:text-base text-muted-foreground">

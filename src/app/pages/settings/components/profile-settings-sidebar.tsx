@@ -1,4 +1,4 @@
-import { Box, TriangleAlert, User, Users } from 'lucide-react'
+import { Box, Plus, TriangleAlert, User, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
 	type DataRoleEnumKey,
@@ -139,12 +139,14 @@ export function ProfileSettingsSidebar() {
 
 						{orgResponse?.data && (
 							<div>
-								<span className="font-semibold text-base">Organizations</span>
-								<CreateOrganizationDialog>
-									<Button variant="outline" className="w-full mt-2">
-										New organization
-									</Button>
-								</CreateOrganizationDialog>
+								<div className='flex justify-between items-center'>
+									<span className="font-semibold text-base">Organizations</span>
+										<CreateOrganizationDialog>
+											<Button variant="ghost" size="icon">
+												<Plus />
+											</Button>
+										</CreateOrganizationDialog>
+								</div>
 
 								<div className="mt-2 space-y-2">
 									<div>

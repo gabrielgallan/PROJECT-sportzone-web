@@ -10,7 +10,7 @@ export function AuthLayout() {
 					<span className="font-semibold">sportzone.app</span>
 				</div>
 				<footer className="text-sm">
-					Customer painel &copy; sportzone.app - {new Date().getFullYear()}
+					&copy; sportzone.app {new Date().getFullYear()}
 				</footer>
 			</div>
 

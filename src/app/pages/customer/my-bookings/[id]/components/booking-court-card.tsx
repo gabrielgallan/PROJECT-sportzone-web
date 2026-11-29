@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react'
 import type { GetApiBookingsBookingid200, GetApiCourtsCourtid200 } from '@/api/generated'
 import { RatingStars } from '@/components/rating-stars'
 import { Card, CardContent } from '@/components/ui/card'
+import { formatRating } from '@/lib/format-rating'
 
 interface BookingCourtCardProps {
 	court: GetApiBookingsBookingid200['booking']['court']
@@ -26,7 +27,7 @@ export function BookingCourtCard({ court, extraCourt }: BookingCourtCardProps) {
 						{extraCourt && (
 							<div className="flex items-center gap-2">
 								<RatingStars value={extraCourt.rating} readOnly />
-								<p className="text-xs text-muted-foreground">({extraCourt.rating})</p>
+								<p className="text-xs text-muted-foreground">({formatRating(extraCourt.rating)})</p>
 							</div>
 						)}
 					</div>

@@ -1,5 +1,4 @@
 import { UserRoundPlus } from 'lucide-react'
-import { useParams } from 'react-router-dom'
 import { useOrganization } from '@/app/layouts/organization/organization-context'
 import { PageTitle } from '@/components/page-title'
 import { QueryFeedback } from '@/components/query-feedback'
@@ -10,20 +9,15 @@ import { MembersTable } from './components/members-table'
 import { MembersTableFilters } from './components/members-table-filters'
 
 export function OrganizationMembersPage() {
-	const { slug } = useParams<{ slug: string }>()
-	const { isOwner } = useOrganization()
+	const { organization, isOwner } = useOrganization()
 	if (!isOwner) return <QueryFeedback message="Only the owner can view and manage members." />
 
 	return (
 		<>
-			<PageTitle title={`Members • ${slug}`} />
+			<PageTitle title={`Members • ${organization.name}`} />
 			<main className="space-y-6 p-6">
 				<header>
-					<TextFlip
-						title="Members of"
-						subtitle="Manage your organization memberships"
-						words={[slug!]}
-					/>
+					<TextFlip title="Members of" words={[organization.name]} />
 				</header>
 
 				<div className="space-y-6">

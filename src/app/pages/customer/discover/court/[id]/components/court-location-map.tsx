@@ -1,4 +1,5 @@
 import L from 'leaflet'
+import { useSyncExternalStore } from 'react'
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import { useTheme } from '@/components/theme-provider'
 
@@ -40,11 +41,21 @@ interface CourtLocationMapProps {
 	court: GetApiCourtsCourtid200['court']
 }
 
+function subscribeToSystemTheme(onChange: () => void) {
+	const query = window.matchMedia('(prefers-color-scheme: dark)')
+	query.addEventListener('change', onChange)
+	return () => query.removeEventListener('change', onChange)
+}
+
+function getSystemIsDark() {
+	return window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
 export function CourtLocationMap({ court }: CourtLocationMapProps) {
 	const { theme } = useTheme()
-
-	const isDark = theme === 'dark'
-
+	const systemIsDark = useSyncExternalStore(subscribeToSystemTheme, getSystemIsDark)
+	const isDark = theme === 'dark' || (theme === 'system' && systemIsDark)
+	const style = isDark ? 'alidade_smooth_dark' : 'alidade_smooth'
 	const position = { lng: court.longitude, lat: court.latitude }
 
 	return (
@@ -54,17 +65,11 @@ export function CourtLocationMap({ court }: CourtLocationMapProps) {
 			scrollWheelZoom={false}
 			className="h-full w-full rounded-xl"
 		>
-			{isDark ? (
-				<TileLayer
-					url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-					attribution="&copy; OpenStreetMap &copy; CARTO"
-				/>
-			) : (
-				<TileLayer
-					url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-					attribution="&copy; OpenStreetMap &copy; CARTO"
-				/>
-			)}
+			<TileLayer
+				url={`https://tiles.stadiamaps.com/tiles/${style}/{z}/{x}/{y}{r}.png`}
+				attribution='&copy; <a href="https://stadiamaps.com/attribution/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+				maxZoom={20}
+			/>
 
 			<CourtLocationMarker address={court.address} name={court.name} position={position} />
 		</MapContainer>

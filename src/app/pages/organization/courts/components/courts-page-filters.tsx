@@ -61,10 +61,10 @@ export function CourtsPageFilters() {
 	}
 
 	return (
-		<form onSubmit={handleSubmit(handleFilterCourts)}>
-			<div className="flex flex-wrap gap-2">
-				<InputGroup>
-					<InputGroupInput {...register('name')} placeholder="Court name..." />
+		<form className="min-w-0 w-full lg:flex-1" onSubmit={handleSubmit(handleFilterCourts)}>
+			<div className="flex flex-col w-fit gap-2 sm:flex-row sm:flex-wrap lg:flex-nowrap">
+				<InputGroup className="sm:w-auto sm:min-w-40 sm:flex-1">
+					<InputGroupInput {...register('name')} aria-label="Court name" placeholder="Court name" />
 					<InputGroupAddon>
 						<Search />
 					</InputGroupAddon>
@@ -75,7 +75,7 @@ export function CourtsPageFilters() {
 					name="status"
 					render={({ field }) => (
 						<Select onValueChange={field.onChange} value={field.value}>
-							<SelectTrigger>
+							<SelectTrigger aria-label="Court status" className="w-full sm:w-48 sm:shrink-0">
 								<SelectValue placeholder="Status" />
 							</SelectTrigger>
 							<SelectContent>
@@ -89,13 +89,13 @@ export function CourtsPageFilters() {
 					)}
 				/>
 
-				<Button variant="secondary" type="submit">
+				<Button className="shrink-0" variant="secondary" type="submit">
 					Search
 				</Button>
 
-				<Button variant="ghost" type="button" onClick={handleClearFilters}>
+				<Button className="shrink-0" variant="ghost" type="button" onClick={handleClearFilters}>
 					<X className="size-4" />
-					Clean filters
+					Clear filters
 				</Button>
 			</div>
 		</form>

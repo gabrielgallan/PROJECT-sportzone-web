@@ -5,7 +5,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import {
 	Field,
 	FieldContent,
-	FieldDescription,
 	FieldLabel,
 	FieldLegend,
 	FieldSet,
@@ -50,9 +49,6 @@ export function CourtOpeningHoursFields({
 	return (
 		<FieldSet disabled={disabled}>
 			<FieldLegend>Opening hours</FieldLegend>
-			<FieldDescription>
-				Choose when customers can book. All times use São Paulo time.
-			</FieldDescription>
 			{openingHours && (
 				<>
 					<div className="divide-y rounded-lg border px-3">
@@ -78,9 +74,6 @@ export function CourtOpeningHoursFields({
 					<Field orientation="horizontal" className="rounded-lg border p-3">
 						<FieldContent>
 							<FieldLabel htmlFor="court-replace-hours">Change opening hours</FieldLabel>
-							<FieldDescription>
-								Replace the current schedule with one time range for the selected days.
-							</FieldDescription>
 						</FieldContent>
 						<Switch
 							id="court-replace-hours"
@@ -170,9 +163,6 @@ export function CourtOpeningHoursFields({
 							/>
 						</Field>
 					</div>
-					<FieldDescription id="court-hours-help">
-						Use a full-hour duration, such as 08:00–22:00. For midnight closing, enter 24:00.
-					</FieldDescription>
 				</>
 			)}
 		</FieldSet>

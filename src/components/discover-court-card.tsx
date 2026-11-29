@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import type { GetApiCourts200 } from '@/api/generated'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { formatRating } from '@/lib/format-rating'
 
 interface DiscoverCourtCardProps {
 	court: GetApiCourts200['data'][0]
@@ -52,7 +53,7 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 							{' '}
 							{/* ← shrink-0 para o rating não encolher */}
 							<Star className="size-4 fill-current" />
-							<span>{court.rating}</span>
+							<span>{formatRating(court.rating)}</span>
 						</div>
 					</div>
 

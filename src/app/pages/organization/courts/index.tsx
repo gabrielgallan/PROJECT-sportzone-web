@@ -125,10 +125,11 @@ export function OrganizationCourtsPage() {
 						</div>
 					)
 				)}
-				<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="flex flex-col gap-3 lg:flex-row lg:items-center">
 					<CourtsPageFilters />
 					{isOwner && (
 						<Button
+							className="w-full shrink-0 sm:w-auto sm:self-end lg:self-auto"
 							onClick={() =>
 								setParams((url) => {
 									url.set('new', 'true')

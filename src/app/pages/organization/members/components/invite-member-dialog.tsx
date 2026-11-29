@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import {
 	Dialog,
 	DialogContent,
-	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -59,9 +58,6 @@ export function InviteMemberDialog({ children }: { children: ReactNode }) {
 			<DialogContent showCloseButton={!isSubmitting}>
 				<DialogHeader>
 					<DialogTitle>Invite new member</DialogTitle>
-					<DialogDescription>
-						Send an invitation to join this organization as a Member.
-					</DialogDescription>
 				</DialogHeader>
 				<form
 					className="space-y-4"

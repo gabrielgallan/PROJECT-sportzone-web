@@ -1,22 +1,18 @@
-import { useParams } from 'react-router-dom'
+import { useOrganization } from '@/app/layouts/organization/organization-context'
 import { PageTitle } from '@/components/page-title'
 import TextFlip from '@/components/text-flip'
 import { BookingsTable } from './components/bookings-table'
 import { BookingsTableFilters } from './components/bookings-table-filters'
 
 export function OrganizationBookingsPage() {
-	const { slug } = useParams<{ slug: string }>()
+	const { organization } = useOrganization()
 
 	return (
 		<>
-			<PageTitle title={`Bookings • ${slug}`} />
+			<PageTitle title={`Bookings • ${organization.name}`} />
 			<main className="space-y-6 p-6">
 				<header>
-					<TextFlip
-						title="Booking registers from"
-						subtitle="Manage your organization booking's"
-						words={[slug!]}
-					/>
+					<TextFlip title="Booking registers from" words={[organization.name]} />
 				</header>
 
 				<div className="space-y-6">

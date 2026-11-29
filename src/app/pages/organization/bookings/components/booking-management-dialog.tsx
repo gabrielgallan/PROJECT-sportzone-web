@@ -18,7 +18,7 @@ import { QueryFeedback } from '@/components/query-feedback'
 
 import { Button } from '@/components/ui/button'
 
-import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 import { useBeforeDate } from '@/hooks/use-before-date'
 
@@ -41,7 +41,6 @@ export function BookingManagementDialog({ bookingId }: { bookingId: string }) {
 		<DialogContent>
 			<DialogHeader>
 				<DialogTitle>Booking details</DialogTitle>
-				<DialogDescription>Booking information and available management actions.</DialogDescription>
 			</DialogHeader>
 			{query.isPending ? (
 				<QueryFeedback loading />

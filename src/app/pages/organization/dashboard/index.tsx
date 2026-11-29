@@ -131,11 +131,6 @@ export function DashboardPage() {
 										<BookingsAmountCard title="Completed bookings" amount={counts.COMPLETED} />
 										<BookingsAmountCard title="Canceled bookings" amount={counts.CANCELLED} />
 									</div>
-									{!total && (
-										<p className="text-sm text-muted-foreground">
-											No bookings scheduled in this period.
-										</p>
-									)}
 									{!!counts.PENDING && (
 										<p className="text-sm text-muted-foreground">
 											Total includes {counts.PENDING} legacy pending booking(s).

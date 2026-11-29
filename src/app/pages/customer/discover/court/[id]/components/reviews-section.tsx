@@ -18,6 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
+import { formatRating } from '@/lib/format-rating'
 import { CourtReviewComment } from './court-review-comment'
 
 const reviewCourtFormSchema = z.object({
@@ -104,7 +105,7 @@ export function ReviewsSection({ court }: ReviewsSectionProps) {
 				<div className="flex items-center gap-2 text-sm">
 					<div className="flex items-center gap-1 font-medium text-foreground">
 						<Star className="size-4 fill-primary text-primary" />
-						<span>{court.rating}</span>
+						<span>{formatRating(court.rating)}</span>
 					</div>
 
 					<span className="text-muted-foreground">({court.reviewsCount})</span>

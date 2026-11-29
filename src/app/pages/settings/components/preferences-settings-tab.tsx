@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button'
+import { useTheme } from '@/components/theme-provider'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	Field,
@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch'
 import { TabsContent } from '@/components/ui/tabs'
 
 export function PreferencesSettingsTab() {
+	const { theme, setTheme } = useTheme()
 	return (
 		<TabsContent value="preferences">
 			<Card>
@@ -35,10 +36,15 @@ export function PreferencesSettingsTab() {
 								<FieldContent>
 									<FieldLabel>Theme</FieldLabel>
 									<FieldDescription>
-										Choose between light, dark or system default theme.
+										Choose light, dark or system. Applied immediately and saved on this device.
 									</FieldDescription>
 								</FieldContent>
-								<Select defaultValue="system">
+								<Select
+									value={theme}
+									onValueChange={(value) => {
+										if (value === 'light' || value === 'dark' || value === 'system') setTheme(value)
+									}}
+								>
 									<SelectTrigger className="w-36">
 										<SelectValue />
 									</SelectTrigger>
@@ -54,7 +60,6 @@ export function PreferencesSettingsTab() {
 
 					<Separator />
 
-					{/* Language */}
 					<div className="flex flex-col gap-3">
 						<p className="text-sm font-medium">Language & Region</p>
 						<FieldGroup>
@@ -62,10 +67,10 @@ export function PreferencesSettingsTab() {
 								<FieldContent>
 									<FieldLabel>Language</FieldLabel>
 									<FieldDescription>
-										Select the language used across the interface.
+										The interface is available in English. Other languages are unavailable.
 									</FieldDescription>
 								</FieldContent>
-								<Select defaultValue="en">
+								<Select defaultValue="en" disabled>
 									<SelectTrigger className="w-36">
 										<SelectValue />
 									</SelectTrigger>
@@ -81,7 +86,6 @@ export function PreferencesSettingsTab() {
 
 					<Separator />
 
-					{/* Security */}
 					<div className="flex flex-col gap-3">
 						<p className="text-sm font-medium">Security</p>
 						<FieldGroup>
@@ -89,27 +93,23 @@ export function PreferencesSettingsTab() {
 								<FieldContent>
 									<FieldLabel htmlFor="switch-2fa">Two-factor authentication</FieldLabel>
 									<FieldDescription>
-										Require a verification code on every login for extra security.
+										Two-factor authentication is currently unavailable.
 									</FieldDescription>
 								</FieldContent>
-								<Switch id="switch-2fa" />
+								<Switch id="switch-2fa" disabled />
 							</Field>
 
 							<Field orientation="horizontal">
 								<FieldContent>
 									<FieldLabel htmlFor="switch-login-alerts">Login alerts</FieldLabel>
 									<FieldDescription>
-										Get notified by email whenever a new login to your account is detected.
+										Login alert preferences are currently unavailable.
 									</FieldDescription>
 								</FieldContent>
-								<Switch id="switch-login-alerts" />
+								<Switch id="switch-login-alerts" disabled />
 							</Field>
 						</FieldGroup>
 					</div>
-
-					<Button disabled className="w-18 ml-auto">
-						Save
-					</Button>
 				</CardContent>
 			</Card>
 		</TabsContent>

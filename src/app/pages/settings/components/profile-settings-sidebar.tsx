@@ -1,11 +1,13 @@
-import { Box, TriangleAlert, User, Users } from 'lucide-react'
+import { Box, Plus, TriangleAlert, User, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
 	type DataRoleEnumKey,
 	type GetApiOrganizations200,
-	useGetApiOrganizations,
+	useGetApiOrganizationsOrganizationslug,
 	useGetApiProfile,
 } from '@/api/generated'
+import { CreateOrganizationDialog } from '@/components/create-organization-dialog'
+import { QueryFeedback } from '@/components/query-feedback'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -13,6 +15,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { Separator } from '@/components/ui/separator'
+import { useOrganizations } from '@/hooks/use-organizations'
+import { apiErrorMessage } from '@/lib/api-error'
 import { EditProfileDialog } from './edit-profile-dialog'
 
 interface OrganizationCardProps {
@@ -20,6 +24,8 @@ interface OrganizationCardProps {
 }
 
 function OrganizationCard({ org }: OrganizationCardProps) {
+	const { data: orgCounts } = useGetApiOrganizationsOrganizationslug(org.slug)
+
 	return (
 		<HoverCard openDelay={10} closeDelay={100}>
 			<HoverCardTrigger asChild>
@@ -46,16 +52,18 @@ function OrganizationCard({ org }: OrganizationCardProps) {
 
 				<Separator />
 
-				<div className="flex gap-4 p-2 text-muted-foreground text-xs">
-					<div className="flex items-center gap-1">
-						<Box className="size-3" />
-						<span>3 courts</span>
+				{orgCounts && (
+					<div className="flex gap-4 p-2 text-muted-foreground text-xs">
+						<div className="flex items-center gap-1">
+							<Box className="size-3" />
+							<span>{orgCounts.courtsCount} courts</span>
+						</div>
+						<div className="flex items-center gap-1">
+							<Users className="size-3" />
+							<span>{orgCounts.membersCount} members</span>
+						</div>
 					</div>
-					<div className="flex items-center gap-1">
-						<Users className="size-3" />
-						<span>11 members</span>
-					</div>
-				</div>
+				)}
 			</HoverCardContent>
 		</HoverCard>
 	)
@@ -68,8 +76,23 @@ const roleTextMap: Record<DataRoleEnumKey, string> = {
 }
 
 export function ProfileSettingsSidebar() {
-	const { data: profile } = useGetApiProfile()
-	const { data: orgResponse, error: orgError } = useGetApiOrganizations()
+	const profileQuery = useGetApiProfile()
+	const profile = profileQuery.data
+	const organizationsQuery = useOrganizations()
+	const { data: orgResponse, error: orgError } = organizationsQuery
+	if (profileQuery.isPending)
+		return (
+			<Card>
+				<QueryFeedback loading />
+			</Card>
+		)
+	if (profileQuery.isError)
+		return (
+			<QueryFeedback
+				message="Could not load your profile."
+				onRetry={() => void profileQuery.refetch()}
+			/>
+		)
 
 	return (
 		<Card>
@@ -92,25 +115,38 @@ export function ProfileSettingsSidebar() {
 					<CardContent className="space-y-4">
 						<Dialog>
 							<DialogTrigger asChild>
-								<Button className="w-full py-5">Edit profile</Button>
+								<Button className="w-full py-5">View profile</Button>
 							</DialogTrigger>
 
 							<EditProfileDialog user={profile.user} />
 						</Dialog>
 
+						{organizationsQuery.isPending && (
+							<p className="text-sm text-muted-foreground">Loading organizations…</p>
+						)}
 						{orgError && (
 							<Alert className="bg-rose-600/10 border-rose-500/20">
 								<TriangleAlert />
 								<AlertTitle>Failed to load organizations!</AlertTitle>
 								<AlertDescription>
-									<p>{orgError.response?.data.message ?? 'Internal server error'}</p>
+									<p>{apiErrorMessage(orgError, 'Could not load organizations.')}</p>
+									<Button variant="outline" onClick={() => void organizationsQuery.refetch()}>
+										Try again
+									</Button>
 								</AlertDescription>
 							</Alert>
 						)}
 
 						{orgResponse?.data && (
 							<div>
-								<span className="font-semibold text-base">Organizations</span>
+								<div className='flex justify-between items-center'>
+									<span className="font-semibold text-base">Organizations</span>
+										<CreateOrganizationDialog>
+											<Button variant="ghost" size="icon">
+												<Plus />
+											</Button>
+										</CreateOrganizationDialog>
+								</div>
 
 								<div className="mt-2 space-y-2">
 									<div>

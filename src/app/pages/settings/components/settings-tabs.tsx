@@ -1,9 +1,7 @@
+import { Bell, SlidersHorizontal } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-
-import { Bell, CreditCard, SlidersHorizontal } from 'lucide-react'
-import { PreferencesSettingsTab } from './preferences-settings-tab'
 import { NotificationsSettingsTab } from './notifications-settings-tab'
-import { BillingSettingsTab } from './billing-settings-tab'
+import { PreferencesSettingsTab } from './preferences-settings-tab'
 
 export function SettingsTabs() {
 	return (
@@ -18,17 +16,11 @@ export function SettingsTabs() {
 					<TabsTrigger value="notification">
 						<Bell /> Notifications
 					</TabsTrigger>
-
-					<TabsTrigger value="billing">
-						<CreditCard /> Billing
-					</TabsTrigger>
 				</TabsList>
 
 				<PreferencesSettingsTab />
 
 				<NotificationsSettingsTab />
-
-				<BillingSettingsTab />
 			</Tabs>
 		</div>
 	)

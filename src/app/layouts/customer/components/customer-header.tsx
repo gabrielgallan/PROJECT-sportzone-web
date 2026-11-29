@@ -6,6 +6,7 @@ import { PageBreadcrumb } from '@/components/page-breadcrumb'
 import { ProfileMenu } from '@/components/profile-menu'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { useInvites } from '@/hooks/use-invites'
 
 interface CustomerHeaderProps {
 	user: GetApiProfile200['user']
@@ -13,7 +14,8 @@ interface CustomerHeaderProps {
 
 export function CustomerHeader({ user }: CustomerHeaderProps) {
 	const hasNotifications = false
-	const hasInvites = true
+	const invites = useInvites()
+	const hasInvites = invites.data?.data.some((invite) => invite.status === 'PENDING') ?? false
 
 	return (
 		<header className="border-b p-4">
@@ -29,6 +31,7 @@ export function CustomerHeader({ user }: CustomerHeaderProps) {
 						<InvitesSheet>
 							<div className="relative">
 								<Button
+									aria-label="Invitations"
 									type="button"
 									variant="ghost"
 									size="icon"

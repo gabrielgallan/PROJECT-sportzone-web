@@ -1,11 +1,12 @@
 import { MapPin, Star } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import type { GetApiCourts200 } from '@/api/generated'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import type { Court } from '@/types/court'
+import { formatRating } from '@/lib/format-rating'
 
 interface DiscoverCourtCardProps {
-	court: Court
+	court: GetApiCourts200['data'][0]
 	hasVisited?: boolean
 }
 
@@ -13,7 +14,7 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 	const navigate = useNavigate()
 
 	function handleOpenCourtPage() {
-		const courtDetailsPage = `/discover/court/${court.id}`
+		const courtDetailsPage = `/discover/court/${court.courtId}`
 
 		navigate(courtDetailsPage)
 	}
@@ -21,7 +22,13 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 	return (
 		<Card className="overflow-hidden p-0 gap-0  max-h-85">
 			<div className="aspect-video overflow-hidden">
-				<img src={court.imageUrl} alt={court.name} className="h-full w-full object-cover" />
+				{court.coverUrl ? (
+					<img src={court.coverUrl!} alt={court.name} className="h-full w-full object-cover" />
+				) : (
+					<div>
+						<span className="block">No cover image registered...</span>
+					</div>
+				)}
 			</div>
 
 			<CardContent className="flex flex-col gap-4 justify-between p-5">
@@ -31,12 +38,12 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 							<h1 className="text-lg font-semibold truncate">{court.name}</h1>
 
 							<div className="flex flex-wrap items-center gap-1">
-								{court.sportTypes.slice(0, 2).map((sport) => (
+								{court.sports.map((sport) => (
 									<span
-										key={sport}
+										key={sport.slug}
 										className="rounded-sm bg-secondary px-3 py-0.5 text-xs text-secondary-foreground"
 									>
-										{sport}
+										{sport.name}
 									</span>
 								))}
 							</div>
@@ -46,7 +53,7 @@ export function DiscoverCourtCard({ court, hasVisited = false }: DiscoverCourtCa
 							{' '}
 							{/* ← shrink-0 para o rating não encolher */}
 							<Star className="size-4 fill-current" />
-							<span>{court.rating}</span>
+							<span>{formatRating(court.rating)}</span>
 						</div>
 					</div>
 

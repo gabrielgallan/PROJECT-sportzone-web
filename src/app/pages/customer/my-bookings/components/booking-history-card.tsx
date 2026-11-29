@@ -1,22 +1,23 @@
 import { Clock, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
-
+import type { GetApiBookings200 } from '@/api/generated'
 import { BookingStatusBadge } from '@/components/booking-status-badge'
-import { useBookingTimeFormatter } from '@/hooks/use-booking-time-formatter'
-import type { BookingWithCourt } from '@/types/booking'
 import { Card, CardContent } from '@/components/ui/card'
+import { useBookingTimeFormatter } from '@/hooks/use-booking-time-formatter'
 
 interface BookingHistoryCardProps {
-	booking: BookingWithCourt
+	item: GetApiBookings200['data'][0]
 }
 
-export function BookingHistoryCard({ booking }: BookingHistoryCardProps) {
+export function BookingHistoryCard({ item }: BookingHistoryCardProps) {
+	const { booking, court } = item
+
 	const { intervalWithSeparator } = useBookingTimeFormatter({
-		startDate: booking.startDate,
-		endDate: booking.endDate,
+		startDate: new Date(booking.startsAt),
+		endDate: new Date(booking.endsAt),
 	})
 
-	const formattedAmount = (booking.amount / 100).toLocaleString('en-US', {
+	const formattedAmount = (booking.price / 100).toLocaleString('en-US', {
 		style: 'currency',
 		currency: 'USD',
 	})
@@ -25,19 +26,19 @@ export function BookingHistoryCard({ booking }: BookingHistoryCardProps) {
 		<Link to={`/my-bookings/${booking.id}`} className="group block">
 			<Card
 				className="
-    py-0
-    gap-0
-    grid grid-cols-1 md:grid-cols-[120px_1fr]
-    transition-all
-    cursor-pointer
-    hover:bg-muted/10
-  "
+					py-0
+					gap-0
+					grid grid-cols-1 md:grid-cols-[120px_1fr]
+					transition-all
+					cursor-pointer
+					hover:bg-muted/10
+				"
 			>
 				{/* Image */}
 				<div className="h-40 md:h-full overflow-hidden rounded-t-xl md:rounded-none md:rounded-l-xl">
 					<img
-						src={booking.court.imageUrl}
-						alt={booking.court.name}
+						src={court.coverUrl ?? undefined}
+						alt={court.name}
 						loading="lazy"
 						className="h-full w-full object-cover"
 					/>
@@ -49,19 +50,20 @@ export function BookingHistoryCard({ booking }: BookingHistoryCardProps) {
 					<div className="flex justify-between">
 						<div className="space-y-1">
 							<h1 className="group-hover:text-primary text-base font-medium leading-tight">
-								{booking.court.name}
+								{court.name}
 							</h1>
 							<div className="flex flex-col gap-1">
-								<span className="text-xs text-muted-foreground">{booking.court.org.name}</span>
+								{/* <span className="text-xs text-muted-foreground">{booking.court.org.name}</span> */}
+
 								<span className="mt-2 flex items-center gap-2 text-xs md:text-sm">
 									<MapPin className="size-4" />
-									{booking.court.address}
+									{court.address}
 								</span>
 							</div>
 						</div>
 
-						<div className="hidden md:flex">
-							<BookingStatusBadge status={booking.status} />
+						<div className="flex">
+							<BookingStatusBadge status={booking.status} isExpired={booking.isExpired} />
 						</div>
 					</div>
 

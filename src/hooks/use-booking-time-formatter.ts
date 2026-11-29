@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import { formatBookingDate } from '@/lib/booking'
 
 interface UseFormatBookingIntervalInput {
 	startDate: Date
@@ -7,6 +7,6 @@ interface UseFormatBookingIntervalInput {
 
 export function useBookingTimeFormatter({ startDate, endDate }: UseFormatBookingIntervalInput) {
 	return {
-		intervalWithSeparator: `${dayjs(startDate).format('HH:mm')} - ${dayjs(endDate).format('HH:mm')}`,
+		intervalWithSeparator: `${formatBookingDate(startDate, 'HH:mm')} - ${formatBookingDate(endDate, 'HH:mm')}`,
 	}
 }

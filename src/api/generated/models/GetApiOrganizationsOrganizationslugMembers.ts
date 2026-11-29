@@ -20,6 +20,14 @@ export type GetApiOrganizationsOrganizationslugMembersQueryParams = {
      * @type string | undefined
     */
     limit?: string;
+    /**
+     * @type string | undefined
+    */
+    name?: string;
+    /**
+     * @type string | undefined
+    */
+    email?: string;
 };
 
 export const membershipRoleEnum = {

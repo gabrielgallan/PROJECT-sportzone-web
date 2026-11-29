@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate, useParams } from 'react-router-dom'
 // Pages
 import { NotFoundPage } from '@/app/pages/404'
 import { SignInPage } from '@/app/pages/auth/sign-in'
@@ -7,7 +7,6 @@ import { DiscoverPage } from '@/app/pages/customer/discover'
 import { CourtDetailsPage } from '@/app/pages/customer/discover/court/[id]'
 import { BookingsPage } from '@/app/pages/customer/my-bookings'
 import { BookingDetailsPage } from '@/app/pages/customer/my-bookings/[id]'
-import { OverviewPage } from '@/app/pages/customer/overview'
 import { ErrorPage } from '@/app/pages/error'
 import { DashboardPage } from '@/app/pages/organization/dashboard'
 // Layouts
@@ -19,13 +18,16 @@ import { GoogleCallback } from './app/pages/api/auth/google'
 import { ForgotPasswordPage } from './app/pages/auth/forgot-password'
 import { ResetPasswordPage } from './app/pages/auth/reset-password'
 import { BookingCheckoutPage } from './app/pages/customer/discover/court/[id]/checkout'
-import { PaymentFailedPage } from './app/pages/customer/my-bookings/[id]/payment/failed'
-import { PaymentSuccessPage } from './app/pages/customer/my-bookings/[id]/payment/success'
 import { OrganizationBookingsPage } from './app/pages/organization/bookings'
 import { OrganizationCourtsPage } from './app/pages/organization/courts'
 import { OrganizationMembersPage } from './app/pages/organization/members'
 import { SettingsPage } from './app/pages/settings'
 import { SupportPage } from './app/pages/support'
+
+function BookingRedirect() {
+	const { bookingId } = useParams()
+	return <Navigate to={`/my-bookings/${bookingId}`} replace />
+}
 
 export const router = createBrowserRouter([
 	{
@@ -46,8 +48,7 @@ export const router = createBrowserRouter([
 		children: [
 			{
 				index: true,
-				element: <OverviewPage />,
-				handle: { breadcrumbs: [{ label: 'Overview' }] },
+				element: <Navigate to="/discover" replace />,
 			},
 			{
 				path: 'discover',
@@ -75,7 +76,7 @@ export const router = createBrowserRouter([
 							breadcrumbs: [
 								{ label: 'Discover Courts', to: '/discover' },
 								{ label: 'Court Details' },
-								{ label: 'Court Checkout' },
+								{ label: 'Booking Review' },
 							],
 						},
 					},
@@ -102,7 +103,7 @@ export const router = createBrowserRouter([
 					},
 					{
 						path: ':bookingId/payment/failed',
-						element: <PaymentFailedPage />,
+						element: <BookingRedirect />,
 						handle: {
 							breadcrumbs: [
 								{ label: 'My Bookings', to: '/my-bookings' },
@@ -113,7 +114,7 @@ export const router = createBrowserRouter([
 					},
 					{
 						path: ':bookingId/payment/success',
-						element: <PaymentSuccessPage />,
+						element: <BookingRedirect />,
 						handle: {
 							breadcrumbs: [
 								{ label: 'My Bookings', to: '/my-bookings' },

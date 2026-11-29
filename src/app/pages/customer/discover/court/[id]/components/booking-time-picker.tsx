@@ -5,23 +5,9 @@ import { useAvailableDurations } from '@/hooks/use-avaliable-durations'
 export interface TimeSlot {
 	id: string
 	time: string
+	label: string
 	available: boolean
 }
-
-export const timeSlotsMock: TimeSlot[] = [
-	{ id: '1', time: '08:00', available: true },
-	{ id: '2', time: '09:00', available: true },
-	{ id: '3', time: '10:00', available: false },
-	{ id: '4', time: '11:00', available: false },
-	{ id: '5', time: '12:00', available: true },
-	{ id: '6', time: '13:00', available: true },
-	{ id: '7', time: '14:00', available: true },
-	{ id: '8', time: '15:00', available: false },
-	{ id: '9', time: '16:00', available: true },
-	{ id: '10', time: '17:00', available: true },
-	{ id: '11', time: '18:00', available: true },
-	{ id: '12', time: '19:00', available: true },
-]
 
 const durationOptions = [1, 2, 3, 4, 5, 6]
 
@@ -33,6 +19,9 @@ interface BookingTimePickerProps {
 	onSelectDuration: (duration: number) => void
 	timeErrorMessage?: string
 	durationErrorMessage?: string
+	isLoading?: boolean
+	errorMessage?: string
+	emptyMessage?: string
 }
 
 export function BookingTimePicker({
@@ -43,9 +32,12 @@ export function BookingTimePicker({
 	onSelectDuration,
 	timeErrorMessage,
 	durationErrorMessage,
+	isLoading = false,
+	errorMessage,
+	emptyMessage = 'No available times for this date.',
 }: BookingTimePickerProps) {
 	const selectedSlot = selectedSlotTime
-		? slots.find((slot) => slot.time === selectedSlotTime) ?? null
+		? (slots.find((slot) => slot.time === selectedSlotTime) ?? null)
 		: null
 
 	const avaliableHours = useAvailableDurations({
@@ -59,20 +51,34 @@ export function BookingTimePicker({
 			<div className="space-y-3">
 				<Label>Available times</Label>
 
-				<div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-					{slots.map((slot) => (
-						<Button
-							key={slot.id}
-							type="button"
-							className="rounded cursor-pointer"
-							variant={slot.time === selectedSlotTime ? 'default' : 'outline'}
-							disabled={!slot.available}
-							onClick={() => onSelectTime(slot.time)}
-						>
-							{slot.time}
-						</Button>
-					))}
-				</div>
+				{isLoading ? (
+					<p className="rounded border bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
+						Loading available times...
+					</p>
+				) : errorMessage ? (
+					<p className="rounded border border-destructive/30 bg-destructive/10 px-3 py-6 text-center text-sm text-destructive">
+						{errorMessage}
+					</p>
+				) : slots.length === 0 ? (
+					<p className="rounded border bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
+						{emptyMessage}
+					</p>
+				) : (
+					<div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+						{slots.map((slot) => (
+							<Button
+								key={slot.id}
+								type="button"
+								className="rounded cursor-pointer"
+								variant={slot.time === selectedSlotTime ? 'default' : 'outline'}
+								disabled={!slot.available}
+								onClick={() => onSelectTime(slot.time)}
+							>
+								{slot.label}
+							</Button>
+						))}
+					</div>
+				)}
 
 				{timeErrorMessage ? <p className="text-sm text-destructive">{timeErrorMessage}</p> : null}
 			</div>
@@ -87,7 +93,7 @@ export function BookingTimePicker({
 							type="button"
 							variant={selectedDuration === option.hours ? 'default' : 'outline'}
 							className="rounded cursor-pointer"
-							disabled={!option.available}
+							disabled={isLoading || !!errorMessage || !option.available}
 							onClick={() => onSelectDuration(option.hours)}
 						>
 							{option.hours}h

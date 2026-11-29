@@ -1,5 +1,5 @@
 import { CartesianGrid, Line, LineChart, XAxis } from 'recharts'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	type ChartConfig,
 	ChartContainer,
@@ -28,7 +28,6 @@ export function BookingsOverviewChart({ data }: BookingsOverviewChartProps) {
 		<Card className="h-fit">
 			<CardHeader>
 				<CardTitle>Bookings over time</CardTitle>
-				<CardDescription>Reservation volume for the selected period.</CardDescription>
 			</CardHeader>
 			<CardContent className="h-70">
 				<ChartContainer config={chartConfig} className="w-full h-full">

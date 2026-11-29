@@ -1,44 +1,41 @@
-import { Building2, MapPin } from 'lucide-react'
-
+import { MapPin } from 'lucide-react'
+import type { GetApiBookingsBookingid200, GetApiCourtsCourtid200 } from '@/api/generated'
 import { RatingStars } from '@/components/rating-stars'
 import { Card, CardContent } from '@/components/ui/card'
-import type { BookingWithCourt } from '@/types/booking'
+import { formatRating } from '@/lib/format-rating'
 
 interface BookingCourtCardProps {
-	booking: BookingWithCourt
+	court: GetApiBookingsBookingid200['booking']['court']
+	extraCourt?: GetApiCourtsCourtid200['court']
 }
-
-export function BookingCourtCard({ booking }: BookingCourtCardProps) {
-	const { court } = booking
-
+export function BookingCourtCard({ court, extraCourt }: BookingCourtCardProps) {
 	return (
 		<Card className="overflow-hidden py-0">
 			<CardContent className="grid gap-2 p-0 md:grid-cols-[260px_1fr]">
-				<div className="h-64 md:h-full">
-					<img src={court.imageUrl} alt={court.name} className="size-full object-cover" />
+				<div className="h-64 md:h-full bg-muted">
+					{court.coverUrl ? (
+						<img src={court.coverUrl} alt={court.name} className="size-full object-cover" />
+					) : (
+						<div className="flex h-full items-center justify-center text-muted-foreground">
+							No image available
+						</div>
+					)}
 				</div>
-
 				<div className="grid gap-6 p-6">
 					<div className="space-y-4">
-						<div>
-							<h1 className="text-2xl font-semibold tracking-tight">{court.name}</h1>
-
-							<div className="flex items-center gap-2 text-muted-foreground text-sm">
-								<Building2 className="size-4" />
-								<span>{court.org.name}</span>
+						<h2 className="text-2xl font-semibold tracking-tight">{court.name}</h2>
+						{extraCourt && (
+							<div className="flex items-center gap-2">
+								<RatingStars value={extraCourt.rating} readOnly />
+								<p className="text-xs text-muted-foreground">({formatRating(extraCourt.rating)})</p>
 							</div>
-						</div>
-
-						<div className="flex items-center gap-2">
-							<RatingStars value={booking.court.rating} readOnly />
-							<p className="text-xs text-muted-foreground">({court.rating})</p>
-						</div>
+						)}
 					</div>
-
-					<p className="text-muted-foreground leading-relaxed">{court.description}</p>
-
+					{extraCourt?.description && (
+						<p className="text-muted-foreground leading-relaxed">{extraCourt.description}</p>
+					)}
 					<div className="flex items-center gap-2 text-primary">
-						<MapPin className="size-4" />
+						<MapPin className="size-5 shrink-0" />
 						<span>{court.address}</span>
 					</div>
 				</div>

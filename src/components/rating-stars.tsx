@@ -6,26 +6,35 @@ interface RatingStarsProps {
 	onChange?: (value: number) => void
 	readOnly?: boolean
 }
-
 export function RatingStars({ value = 0, onChange, readOnly = false }: RatingStarsProps) {
-	const [hovered, setHovered] = useState<number>(0)
-
+	const [hovered, setHovered] = useState(0)
 	const active = hovered || value
-
 	return (
-		<div className="flex items-center gap-1" onMouseLeave={() => setHovered(0)}>
-			{Array.from({ length: 5 }).map((_, index) => {
-				const filled = index < active
-
-				return (
+		<div className="flex items-center gap-1">
+			{[1, 2, 3, 4, 5].map((rating) => {
+				const star = (
 					<Star
-						key={index}
-						className={`transition-colors duration-100 ${
-							readOnly ? 'size-4' : 'size-4 cursor-pointer'
-						} ${filled ? 'fill-primary text-primary' : 'text-muted-foreground'}`}
-						onMouseEnter={() => !readOnly && setHovered(index + 1)}
-						onClick={() => !readOnly && onChange?.(index + 1)}
+						key={rating}
+						className={`size-4 transition-colors duration-100 ${rating <= active ? 'fill-primary text-primary' : 'text-muted-foreground'}`}
 					/>
+				)
+				return readOnly ? (
+					<span key={rating}>{star}</span>
+				) : (
+					<button
+						key={rating}
+						type="button"
+						aria-label={`Rate ${rating} ${rating === 1 ? 'star' : 'stars'}`}
+						aria-pressed={value === rating}
+						className="inline-flex cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-ring"
+						onMouseEnter={() => setHovered(rating)}
+						onMouseLeave={() => setHovered(0)}
+						onFocus={() => setHovered(rating)}
+						onBlur={() => setHovered(0)}
+						onClick={() => onChange?.(rating)}
+					>
+						{star}
+					</button>
 				)
 			})}
 		</div>

@@ -1,17 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { formatDistanceToNowStrict } from 'date-fns'
-import { Check, Loader2, TriangleAlert, X } from 'lucide-react'
+import { Check, Loader2, X } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
 	type DataRoleEnumKey,
 	type GetApiInvites200,
 	getApiInvitesQueryKey,
-	useGetApiInvites,
+	getApiOrganizationsQueryKey,
 	usePatchApiInvitesInviteidAccept,
 	usePatchApiInvitesInviteidDecline,
 } from '@/api/generated'
-import { Alert, AlertDescription, AlertTitle } from './ui/alert'
+import { useInvites } from '@/hooks/use-invites'
+import { QueryFeedback } from './query-feedback'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader } from './ui/card'
 import {
@@ -42,6 +44,7 @@ const InviteCard = ({ invite }: { invite: Invite }) => {
 			await acceptInvite({ inviteId: invite.id })
 
 			toast.success('Invite accepted')
+			await queryClient.invalidateQueries({ queryKey: getApiOrganizationsQueryKey() })
 
 			await queryClient.invalidateQueries({
 				queryKey: getApiInvitesQueryKey(),
@@ -147,45 +150,42 @@ interface InvitesSheetProps {
 function InvitesSheet({ children }: InvitesSheetProps) {
 	const [isSheetOpen, setIsSheetOpen] = useState(false)
 
-	let pendingInvites: number | null = null
-
-	const { data: list, error } = useGetApiInvites()
-
-	if (list) {
-		pendingInvites = list.data.filter((invite) => invite.status === 'PENDING').length
-	}
-
+	const query = useInvites()
+	const pending = query.data?.data.filter((invite) => invite.status === 'PENDING').length ?? 0
 	return (
 		<Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
 			<SheetTrigger asChild>{children}</SheetTrigger>
-
-			{error && (
-				<Alert className="bg-rose-600/10 border-rose-500/20">
-					<TriangleAlert />
-					<AlertTitle>Sign up failed!</AlertTitle>
-					<AlertDescription>
-						<p>{error.response?.data.message ?? 'Internal server error'}</p>
-					</AlertDescription>
-				</Alert>
-			)}
-
-			{list && (
-				<SheetContent side="right" className="overflow-auto">
-					<SheetHeader>
-						<SheetTitle>Invites</SheetTitle>
-						<SheetDescription>
-							You have <span className="text-primary font-medium">{pendingInvites}</span> pending
-							invite(s)
-						</SheetDescription>
-					</SheetHeader>
-
-					<div className="space-y-4 px-4">
-						{list.data.map((invite) => (
-							<InviteCard key={invite.id} invite={invite} />
-						))}
-					</div>
-				</SheetContent>
-			)}
+			<SheetContent side="right" className="overflow-auto">
+				<SheetHeader>
+					<SheetTitle>Invites</SheetTitle>
+					<SheetDescription>{pending} pending invite(s)</SheetDescription>
+				</SheetHeader>
+				<div className="space-y-4 px-4">
+					{query.isPending ? (
+						<QueryFeedback loading />
+					) : query.isError ? (
+						<QueryFeedback
+							message="Could not load invitations."
+							onRetry={() => void query.refetch()}
+						/>
+					) : !query.data?.data.length ? (
+						<p>No invitations yet.</p>
+					) : (
+						query.data.data.map((invite) => (
+							<div key={invite.id}>
+								<InviteCard invite={invite} />
+								{invite.status === 'ACCEPTED' && (
+									<Button asChild variant="link">
+										<Link to="/settings" onClick={() => setIsSheetOpen(false)}>
+											View your organizations
+										</Link>
+									</Button>
+								)}
+							</div>
+						))
+					)}
+				</div>
+			</SheetContent>
 		</Sheet>
 	)
 }

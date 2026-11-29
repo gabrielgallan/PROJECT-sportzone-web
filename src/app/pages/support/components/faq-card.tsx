@@ -13,36 +13,35 @@ export function FaqCard() {
 			<CardHeader>
 				<div className="flex items-center gap-2">
 					<HelpCircle className="size-4 text-muted-foreground" />
-					<CardTitle className="text-base">Before you write</CardTitle>
+					<CardTitle className="text-base">Common questions</CardTitle>
 				</div>
 
-				<CardDescription>
-					Common questions about your account, plans, payments and cancellations.
-				</CardDescription>
+				<CardDescription>Common questions about bookings and account access.</CardDescription>
 			</CardHeader>
 			<CardContent className="px-4">
 				<Accordion type="single" collapsible>
 					<AccordionItem value="cancel-booking">
 						<AccordionTrigger>How to cancel a booking?</AccordionTrigger>
 						<AccordionContent className="text-muted-foreground">
-							We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free
-							shipping on international orders.
+							Open My Bookings, select your reservation and choose Cancel booking before its start.
+							Organization owners can cancel before the booking ends. Cancellation makes the time
+							available again.
 						</AccordionContent>
 					</AccordionItem>
 
-					<AccordionItem value="policy">
-						<AccordionTrigger>Refund policy</AccordionTrigger>
+					<AccordionItem value="booking-details">
+						<AccordionTrigger>Where can I find my reservation?</AccordionTrigger>
 						<AccordionContent className="text-muted-foreground">
-							We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free
-							shipping on international orders.
+							A confirmed reservation appears in My Bookings. Open its details to see the court,
+							scheduled time, informational value and current status. Times use São Paulo time.
 						</AccordionContent>
 					</AccordionItem>
 
-					<AccordionItem value="payments">
-						<AccordionTrigger>Payment methods</AccordionTrigger>
+					<AccordionItem value="account-access">
+						<AccordionTrigger>How do I recover account access?</AccordionTrigger>
 						<AccordionContent className="text-muted-foreground">
-							We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free
-							shipping on international orders.
+							Use Forgot your password on the sign-in page to request a recovery email. Follow the
+							link to choose a new password. Delivery depends on the configured email service.
 						</AccordionContent>
 					</AccordionItem>
 				</Accordion>

@@ -7,6 +7,7 @@ import {
 	useGetApiProfile,
 } from '@/api/generated'
 import { CreateOrganizationDialog } from '@/components/create-organization-dialog'
+import { QueryFeedback } from '@/components/query-feedback'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -75,8 +76,23 @@ const roleTextMap: Record<DataRoleEnumKey, string> = {
 }
 
 export function ProfileSettingsSidebar() {
-	const { data: profile } = useGetApiProfile()
-	const { data: orgResponse, error: orgError } = useOrganizations()
+	const profileQuery = useGetApiProfile()
+	const profile = profileQuery.data
+	const organizationsQuery = useOrganizations()
+	const { data: orgResponse, error: orgError } = organizationsQuery
+	if (profileQuery.isPending)
+		return (
+			<Card>
+				<QueryFeedback loading />
+			</Card>
+		)
+	if (profileQuery.isError)
+		return (
+			<QueryFeedback
+				message="Could not load your profile."
+				onRetry={() => void profileQuery.refetch()}
+			/>
+		)
 
 	return (
 		<Card>
@@ -99,18 +115,24 @@ export function ProfileSettingsSidebar() {
 					<CardContent className="space-y-4">
 						<Dialog>
 							<DialogTrigger asChild>
-								<Button className="w-full py-5">Edit profile</Button>
+								<Button className="w-full py-5">View profile</Button>
 							</DialogTrigger>
 
 							<EditProfileDialog user={profile.user} />
 						</Dialog>
 
+						{organizationsQuery.isPending && (
+							<p className="text-sm text-muted-foreground">Loading organizations…</p>
+						)}
 						{orgError && (
 							<Alert className="bg-rose-600/10 border-rose-500/20">
 								<TriangleAlert />
 								<AlertTitle>Failed to load organizations!</AlertTitle>
 								<AlertDescription>
 									<p>{apiErrorMessage(orgError, 'Could not load organizations.')}</p>
+									<Button variant="outline" onClick={() => void organizationsQuery.refetch()}>
+										Try again
+									</Button>
 								</AlertDescription>
 							</Alert>
 						)}

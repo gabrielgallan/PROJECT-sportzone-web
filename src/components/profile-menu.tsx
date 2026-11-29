@@ -1,8 +1,7 @@
-import Cookies from "js-cookie";
 import { ChevronDown, LogOut, Settings, User as UserIcon } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { GetApiProfile200 } from "@/api/generated";
-import { queryClient } from "@/lib/react-query";
+import { clearSession } from "@/lib/session";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -50,9 +49,8 @@ export function ProfileMenu({
     ? getInitialsFromName(user.name)
     : getInitialsFromEmail(user.email);
 
-  function handleSignOut() {
-    Cookies.remove("access-token");
-    queryClient.clear();
+  async function handleSignOut() {
+    await clearSession();
 
     navigate("/auth/sign-in");
   }

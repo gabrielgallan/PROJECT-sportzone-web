@@ -1,8 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { formatDistanceToNowStrict } from 'date-fns'
-import { CheckCheck, Loader2, TriangleAlert } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { CheckCheck, Loader2 } from 'lucide-react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
 	type GetApiNotifications200,
@@ -10,14 +9,14 @@ import {
 	useGetApiNotifications,
 	usePostApiNotificationsReadAll,
 } from '@/api/generated'
-import { Alert, AlertDescription, AlertTitle } from './ui/alert'
+import { Pagination } from './pagination'
+import { QueryFeedback } from './query-feedback'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
 import {
 	Sheet,
 	SheetContent,
 	SheetDescription,
-	SheetFooter,
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
@@ -33,7 +32,7 @@ interface NotificationCardProps {
 
 function NotificationCard({ notification }: NotificationCardProps) {
 	return (
-		<Card className=" hover:bg-muted/5 cursor-pointer">
+		<Card className="bg-transparent">
 			<CardContent>
 				<div className="flex flex-col gap-1">
 					<div className="flex justify-between">
@@ -64,15 +63,16 @@ function NotificationsSheet({ children }: NotificationsSheetProps) {
 	const [isSheetOpen, setIsSheetOpen] = useState(false)
 	const queryClient = useQueryClient()
 
-	let unreadNotifications: number | null = null
-
-	const { data: notificationsList, error: apiError } = useGetApiNotifications()
-
+	const [page, setPage] = useState(1)
+	const query = useGetApiNotifications(
+		{ page: String(page), limit: '10' },
+		{ query: { enabled: isSheetOpen, retry: false } }
+	)
 	const { mutateAsync: readAllNotifications, isPending } = usePostApiNotificationsReadAll()
-
-	if (notificationsList) {
-		unreadNotifications = notificationsList.data.filter((n) => n.readAt === null).length
-	}
+	const unreadNotifications = query.data?.data.filter((item) => item.readAt === null).length ?? 0
+	useEffect(() => {
+		if (query.data && page > Math.max(1, Math.ceil(query.data.meta.total / 10))) setPage(1)
+	}, [query.data, page])
 
 	async function handleMarkAllAsRead() {
 		try {
@@ -87,61 +87,68 @@ function NotificationsSheet({ children }: NotificationsSheetProps) {
 	}
 
 	return (
-		<Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+		<Sheet
+			open={isSheetOpen}
+			onOpenChange={(open) => {
+				if (open) setPage(1)
+				setIsSheetOpen(open)
+			}}
+		>
 			<SheetTrigger asChild>{children}</SheetTrigger>
-
 			<SheetContent side="right" className="overflow-auto">
 				<SheetHeader>
 					<SheetTitle>Notifications</SheetTitle>
 					<SheetDescription>
-						You have <span className="text-primary font-medium">{unreadNotifications}</span> unread
-						notification(s)
+						{query.isSuccess
+							? `${unreadNotifications} unread notification(s) on this page.`
+							: 'Your account notifications.'}
 					</SheetDescription>
 				</SheetHeader>
-
-				{apiError && (
-					<Alert className="bg-rose-600/10 border-rose-500/20">
-						<TriangleAlert />
-						<AlertTitle>Request failed!</AlertTitle>
-						<AlertDescription>
-							<p>{apiError.response?.data.message ?? 'Internal server error'}</p>
-						</AlertDescription>
-					</Alert>
-				)}
-
-				{notificationsList && (
-					<div className="flex flex-col px-4 gap-4">
-						<div className="ml-auto">
+				<div className="flex flex-col px-4 gap-4">
+					{query.isPending ? (
+						<QueryFeedback loading />
+					) : query.isError ? (
+						<QueryFeedback
+							message="Could not load notifications."
+							onRetry={() => void query.refetch()}
+						/>
+					) : (
+						<>
 							<Button
-								disabled={isPending}
+								type="button"
+								disabled={isPending || !query.data?.meta.total}
 								onClick={handleMarkAllAsRead}
 								variant="ghost"
 								size="sm"
-								className="text-muted-foreground hover:text-primary"
+								className="ml-auto text-muted-foreground hover:text-primary"
 							>
 								{isPending ? (
-									<Loader2 className="size-4 animate-spin mx-auto" />
+									<Loader2 className="size-4 animate-spin" />
 								) : (
 									<>
-										<CheckCheck className="size-4" /> Mark all as read
+										<CheckCheck className="size-4" />
+										Mark all as read
 									</>
 								)}
 							</Button>
-						</div>
-
-						{notificationsList.data.map((notification) => (
-							<NotificationCard key={notification.id} notification={notification} />
-						))}
-					</div>
-				)}
-
-				<SheetFooter>
-					<Link to="#">
-						<span className="text-xs text-primary font-medium hover:text-primary/85">
-							View all notifications
-						</span>
-					</Link>
-				</SheetFooter>
+							{!query.data?.data.length ? (
+								<p className="text-sm text-muted-foreground">No notifications yet.</p>
+							) : (
+								query.data.data.map((notification) => (
+									<NotificationCard key={notification.id} notification={notification} />
+								))
+							)}
+							{query.data && (
+								<Pagination
+									page={page}
+									limit={10}
+									total={query.data.meta.total}
+									onPageChange={setPage}
+								/>
+							)}
+						</>
+					)}
+				</div>
 			</SheetContent>
 		</Sheet>
 	)

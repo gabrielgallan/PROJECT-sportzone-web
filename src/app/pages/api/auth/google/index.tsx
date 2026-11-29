@@ -1,35 +1,38 @@
-import Cookies from 'js-cookie'
 import { Loader2 } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePostApiSessionsGoogle } from '@/api/generated'
-import { queryClient } from '@/lib/react-query'
+import { startSession } from '@/lib/session'
 
 export function GoogleCallback() {
+	const started = useRef(false)
 	const navigate = useNavigate()
 	const [searchParams] = useSearchParams()
 
 	const { mutateAsync: authenticateWithGoogle } = usePostApiSessionsGoogle()
 
 	useEffect(() => {
+		if (started.current) return
+		started.current = true
 		const code = searchParams.get('code')
 
-		if (!code) {
-			throw new Error()
+		if (!code || searchParams.has('error')) {
+			toast.error('Google authentication was canceled or could not be completed.')
+			navigate('/auth/sign-in', { replace: true })
+			return
 		}
 
 		authenticateWithGoogle({ data: { code } })
-			.then(({ token }) => {
-				queryClient.clear()
-				Cookies.set('access-token', token)
+			.then(async ({ token }) => {
+				await startSession(token)
 
 				navigate('/discover', { replace: true })
 			})
 			.catch(() => {
-				toast.error('Failed to authenticate with GitHub. Try again in a few minutes.')
+				toast.error('Failed to authenticate with Google. Try again in a few minutes.')
 
-				navigate('/auth/sign-in')
+				navigate('/auth/sign-in', { replace: true })
 			})
 	}, [searchParams, authenticateWithGoogle, navigate])
 

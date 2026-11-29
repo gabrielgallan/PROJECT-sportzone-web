@@ -1,4 +1,3 @@
-import Cookies from 'js-cookie'
 import { Loader2, TriangleAlert } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { FaGithub, FaGoogle } from 'react-icons/fa'
@@ -13,7 +12,7 @@ import { Field, FieldSeparator } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuthProvider } from '@/hooks/use-oauth-provider'
-import { queryClient } from '@/lib/react-query'
+import { startSession } from '@/lib/session'
 
 const signInFormSchema = z.object({
 	email: z.email(),
@@ -45,8 +44,7 @@ export function SignInPage() {
 	async function handleSignIn({ email, password }: SignInFormType) {
 		const { token } = await authenticate({ data: { email, password } })
 
-		queryClient.clear()
-		Cookies.set('access-token', token)
+		await startSession(token)
 
 		toast.success('Signed in successfully.', {
 			position: 'top-right',

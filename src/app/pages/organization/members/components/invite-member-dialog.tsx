@@ -1,172 +1,110 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AtSign, CircleAlert, Loader2, TriangleAlert } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { useParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { type ReactNode, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import z from 'zod'
+import { z } from 'zod'
 import { usePostApiOrganizationsOrganizationslugInvites } from '@/api/generated'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { useOrganization } from '@/app/layouts/organization/organization-context'
 import { Button } from '@/components/ui/button'
 import {
 	Dialog,
-	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
 } from '@/components/ui/dialog'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
+import { apiErrorMessage } from '@/lib/api-error'
+import { invalidateOrganizationQueries } from '@/lib/react-query'
 
-interface InviteMemberDialogProps {
-	children: ReactNode
-}
+const schema = z.object({ email: z.email() })
 
-const inviteFormSchema = z.object({
-	email: z.email(),
-	role: z.enum(['MEMBER', 'BILLING'], {
-		message: 'Invalid role',
-	}),
-})
+export function InviteMemberDialog({ children }: { children: ReactNode }) {
+	const { organization, isOwner } = useOrganization()
 
-type InviteFormType = z.infer<typeof inviteFormSchema>
+	const client = useQueryClient()
 
-export function InviteMemberDialog({ children }: InviteMemberDialogProps) {
 	const [open, setOpen] = useState(false)
 
-	const { slug: organizationSlug } = useParams<{ slug: string }>()
+	const [message, setMessage] = useState('')
+
+	const mutation = usePostApiOrganizationsOrganizationslugInvites()
 
 	const {
-		control,
 		register,
 		handleSubmit,
 		reset,
 		formState: { isSubmitting, errors },
-	} = useForm<InviteFormType>({
-		resolver: zodResolver(inviteFormSchema),
-		mode: 'onSubmit',
-		defaultValues: {
-			email: '',
-			role: 'MEMBER',
-		},
-	})
+	} = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) })
 
-	const {
-		mutateAsync: inviteMember,
-		error: apiError,
-		isSuccess,
-	} = usePostApiOrganizationsOrganizationslugInvites()
-
-	async function handleSendInvite({ email, role }: InviteFormType) {
-		if (!organizationSlug) {
-			toast.error('Organization not found.')
-
-			return
-		}
-
-		await inviteMember({ organizationSlug, data: { email, role } })
-
-		if (isSuccess) {
-			toast('User invited successfully!')
-		}
-	}
-
-	useEffect(() => {
-		if (open) {
-			reset()
-		}
-	}, [open, reset])
+	if (!isOwner) return null
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger>{children}</DialogTrigger>
-
-			<DialogContent showCloseButton={false}>
+		<Dialog
+			open={open}
+			onOpenChange={(value) => {
+				if (!isSubmitting) {
+					setOpen(value)
+					if (value) {
+						reset({ email: '' })
+						setMessage('')
+					}
+				}
+			}}
+		>
+			<DialogTrigger asChild>{children}</DialogTrigger>
+			<DialogContent showCloseButton={!isSubmitting}>
 				<DialogHeader>
 					<DialogTitle>Invite new member</DialogTitle>
-
-					<DialogDescription>Send an invitation to join this organization</DialogDescription>
+					<DialogDescription>
+						Send an invitation to join this organization as a Member.
+					</DialogDescription>
 				</DialogHeader>
+				<form
+					className="space-y-4"
+					onSubmit={handleSubmit(async ({ email }) => {
+						setMessage('')
 
-				{apiError && (
-					<Alert className="bg-rose-600/10 border-rose-500/20">
-						<TriangleAlert />
-						<AlertTitle>Failed to invite member!</AlertTitle>
-						<AlertDescription>
-							<p>{apiError.response?.data.message ?? 'Internal server error'}</p>
-						</AlertDescription>
-					</Alert>
-				)}
-
-				<form onSubmit={handleSubmit(handleSendInvite)}>
-					<div className="space-y-4">
-						{errors.root && (
-							<Alert className="bg-rose-600/10 border-rose-500/20">
-								<CircleAlert />
-								<AlertTitle className="font-semibold">Service Error</AlertTitle>
-								<AlertDescription>
-									<p className="text-">{errors.root.message}</p>
-								</AlertDescription>
-							</Alert>
-						)}
-
-						<div className="space-y-2 ">
-							<Label htmlFor="email">E-mail</Label>
-
-							<InputGroup>
-								<InputGroupInput type="text" {...register('email')} id="email" />
-								<InputGroupAddon>
-									<AtSign />
-								</InputGroupAddon>
-							</InputGroup>
-
-							{errors.email && (
-								<span className="text-sm font-medium text-rose-500">{errors.email.message}</span>
-							)}
-						</div>
-
-						<div className="flex flex-col gap-2">
-							<Label>Role</Label>
-
-							<Controller
-								control={control}
-								name="role"
-								render={({ field }) => (
-									<Select value={field.value} onValueChange={field.onChange}>
-										<SelectTrigger className="max-w-30">
-											<SelectValue placeholder="Select a role" />
-										</SelectTrigger>
-
-										<SelectContent>
-											<SelectItem value="MEMBER">Member</SelectItem>
-											<SelectItem value="BILLING">Billing</SelectItem>
-										</SelectContent>
-									</Select>
-								)}
-							/>
-
-							{errors.role && (
-								<span className="text-xs font-medium text-rose-500">{errors.role.message}</span>
-							)}
-						</div>
-					</div>
-
-					<div className="flex mt-2 gap-2 justify-end">
-						<DialogClose>
-							<Button variant="outline">Cancel</Button>
-						</DialogClose>
-
-						<Button disabled={isSubmitting} type="submit" className="w-24">
-							{isSubmitting ? <Loader2 className="size-4 animate-spin" /> : 'Send invite'}
+						try {
+							await mutation.mutateAsync({
+								organizationSlug: organization.slug,
+								data: { email, role: 'MEMBER' },
+							})
+							toast.success('Invitation sent')
+							setOpen(false)
+						} catch (cause) {
+							setMessage(apiErrorMessage(cause, 'Could not send the invitation.'))
+						} finally {
+							await invalidateOrganizationQueries(client, organization.slug)
+						}
+					})}
+				>
+					<Label htmlFor="invite-email">E-mail</Label>
+					<Input id="invite-email" type="email" {...register('email')} disabled={isSubmitting} />
+					{errors.email && (
+						<p role="alert" className="text-destructive">
+							{errors.email.message}
+						</p>
+					)}
+					{message && (
+						<p role="alert" className="text-destructive">
+							{message}
+						</p>
+					)}
+					<div className="flex justify-end gap-2">
+						<Button
+							type="button"
+							variant="outline"
+							disabled={isSubmitting}
+							onClick={() => setOpen(false)}
+						>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={isSubmitting}>
+							{isSubmitting ? 'Sending…' : 'Send invite'}
 						</Button>
 					</div>
 				</form>

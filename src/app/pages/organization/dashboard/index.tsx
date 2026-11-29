@@ -1,99 +1,156 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+
+import { useEffect } from 'react'
+
+import { Link, useSearchParams } from 'react-router-dom'
+
+import { z } from 'zod'
+
+import {
+	getApiOrganizationsOrganizationslugCourts,
+	getApiOrganizationsOrganizationslugCourtsQueryKey,
+	useGetApiOrganizationsOrganizationslugSummary,
+} from '@/api/generated'
+
+import { useOrganization } from '@/app/layouts/organization/organization-context'
+
 import { PageTitle } from '@/components/page-title'
-import { getOrganizationDashboardMock } from '@/mocks/organization-dashboard'
-import type { OrganizationDashboardPeriod } from '@/types/organization-dashboard'
+
+import { QueryFeedback } from '@/components/query-feedback'
+
+import { Button } from '@/components/ui/button'
+
 import { BookingsAmountCard } from './components/bookings-amount-card'
+
 import { BookingsOverviewChart } from './components/bookings-overview-chart'
-import { BookingsPendingAmountCard } from './components/bookings-pending-amount-card'
-import { DashboardEmptyState } from './components/dashboard-empty-state'
+
 import { DashboardFilters } from './components/dashboard-filters'
-import { OccupancyRateCard } from './components/occupancy-rate-card'
-import { PendingActionsCard } from './components/pending-actions-card'
-import { RevenueCard } from './components/revenue-card'
-import { TopCourtsCard } from './components/top-courts-card'
-
-function parsePeriod(value: string | null): OrganizationDashboardPeriod {
-	if (value === 'today' || value === '7_days' || value === '30_days') {
-		return value
-	}
-
-	return '30_days'
-}
 
 export function DashboardPage() {
-	const [searchParams, _setSearchParams] = useSearchParams()
+	const { organization, isOwner } = useOrganization()
 
-	const dashboard = useMemo(() => getOrganizationDashboardMock(), [])
+	const [params, setParams] = useSearchParams()
 
-	const period = parsePeriod(searchParams.get('period'))
-	const selectedCourtId = searchParams.get('court') || 'all'
+	const parsed = z.enum(['today', '7_days', '30_days']).safeParse(params.get('period'))
 
-	const hasOperationalData = dashboard.courts.length > 0 && dashboard.topCourts.length > 0
+	const period = parsed.success ? parsed.data : '30_days'
 
-	const bookingsSeries = dashboard.bookingsSeries[period]
+	const courtId = params.get('court') || undefined
 
-	const visibleTopCourts = useMemo(() => {
-		const filtered =
-			selectedCourtId === 'all'
-				? dashboard.topCourts
-				: dashboard.topCourts.filter((court) => court.courtId === selectedCourtId)
+	const courts = useQuery({
+		queryKey: [...getApiOrganizationsOrganizationslugCourtsQueryKey(organization.slug), 'all'],
+		queryFn: async ({ signal }) => {
+			const first = await getApiOrganizationsOrganizationslugCourts(
+				organization.slug,
+				{ page: '1', limit: '100' },
+				{ signal }
+			)
 
-		return [...filtered].sort((a, b) => b.occupancyRate - a.occupancyRate)
-	}, [dashboard.topCourts, selectedCourtId])
+			const rows = [...first.data]
 
-	const visiblePendingActions = useMemo(() => {
-		return selectedCourtId === 'all'
-			? dashboard.pendingActions
-			: dashboard.pendingActions.filter(
-					(action) => !action.courtId || action.courtId === selectedCourtId
+			for (let page = 2; rows.length < first.meta.total; page++) {
+				const next = await getApiOrganizationsOrganizationslugCourts(
+					organization.slug,
+					{ page: String(page), limit: '100' },
+					{ signal }
 				)
-	}, [dashboard.pendingActions, selectedCourtId])
 
-	// const visibleRecentBookings = useMemo(() => {
-	// 	const filteredByCourt =
-	// 		selectedCourtId === 'all'
-	// 			? dashboard.recentBookings
-	// 			: dashboard.recentBookings.filter((booking) => booking.courtId === selectedCourtId)
+				if (!next.data.length) break
 
-	// 	return [...filteredByCourt]
-	// 		.sort((a, b) => a.startDate.getTime() - b.startDate.getTime())
-	// 		.slice(0, 5)
-	// }, [dashboard.recentBookings, selectedCourtId])
+				rows.push(...next.data)
+			}
+
+			return rows
+		},
+		retry: false,
+	})
+
+	const validCourt = !courtId || courts.data?.some((court) => court.courtId === courtId)
+
+	const summary = useGetApiOrganizationsOrganizationslugSummary(
+		organization.slug,
+		{ period, courtId },
+		{ query: { enabled: courts.isSuccess && !!validCourt, retry: false } }
+	)
+
+	useEffect(() => {
+		if ((params.has('period') && !parsed.success) || (courts.isSuccess && !validCourt))
+			setParams(
+				(url) => {
+					if (!parsed.success) url.delete('period')
+					if (!validCourt) url.delete('court')
+					return url
+				},
+				{ replace: true }
+			)
+	}, [params, setParams, parsed.success, courts.isSuccess, validCourt])
+
+	const counts = summary.data?.bookingsByStatus
+
+	const total = counts ? Object.values(counts).reduce((sum, count) => sum + count, 0) : 0
 
 	return (
 		<>
-			<PageTitle title="Dashboard" />
-			<main className="flex flex-col gap-6 p-6">
-				<DashboardFilters courts={dashboard.courts} />
-
-				{hasOperationalData ? (
-					<>
-						<div className="grid gap-4 xl:grid-cols-4">
-							<BookingsAmountCard data={{ amount: 32, indicator: 50 }} />
-
-							<BookingsPendingAmountCard data={{ amount: 12, indicator: 5 }} />
-
-							<OccupancyRateCard data={{ percentual: 0.78, indicator: 12 }} />
-
-							<RevenueCard data={{ receipt: 4826000, indicator: 8 }} />
-						</div>
-
-						<div className="grid md:grid-cols-12 gap-6">
-							<div className="col-span-8 grid h-fit gap-6">
-								<BookingsOverviewChart data={bookingsSeries} />
-
-								<PendingActionsCard actions={visiblePendingActions} />
-							</div>
-
-							<div className="col-span-4 grid gap-6">
-								<TopCourtsCard courts={visibleTopCourts} />
-								{/* <RecentBookingsCard bookings={visibleRecentBookings} /> */}
-							</div>
-						</div>
-					</>
+			<PageTitle title={`Dashboard • ${organization.name}`} />
+			<main className="flex flex-col gap-6 p-4 md:p-6">
+				{courts.isPending ? (
+					<QueryFeedback loading />
+				) : courts.isError ? (
+					<QueryFeedback
+						message="Could not load dashboard courts."
+						onRetry={() => void courts.refetch()}
+					/>
 				) : (
-					<DashboardEmptyState />
+					<>
+						<DashboardFilters
+							courts={courts.data.map((court) => ({ id: court.courtId, name: court.name }))}
+						/>
+						{!courts.data.length ? (
+							<QueryFeedback message="This organization has no courts yet.">
+								<Button asChild>
+									<Link
+										to={`/organizations/${organization.slug}/courts${isOwner ? '?new=true' : ''}`}
+									>
+										{isOwner ? 'Register first court' : 'View courts'}
+									</Link>
+								</Button>
+							</QueryFeedback>
+						) : summary.isPending ? (
+							<QueryFeedback loading />
+						) : summary.isError ? (
+							<QueryFeedback
+								message="Could not load dashboard summary."
+								onRetry={() => void summary.refetch()}
+							/>
+						) : (
+							counts && (
+								<>
+									<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+										<BookingsAmountCard amount={total} />
+										<BookingsAmountCard title="Confirmed bookings" amount={counts.CONFIRMED} />
+										<BookingsAmountCard title="Completed bookings" amount={counts.COMPLETED} />
+										<BookingsAmountCard title="Canceled bookings" amount={counts.CANCELLED} />
+									</div>
+									{!total && (
+										<p className="text-sm text-muted-foreground">
+											No bookings scheduled in this period.
+										</p>
+									)}
+									{!!counts.PENDING && (
+										<p className="text-sm text-muted-foreground">
+											Total includes {counts.PENDING} legacy pending booking(s).
+										</p>
+									)}
+									<BookingsOverviewChart
+										data={summary.data.bookingsSeries.map((item) => ({
+											label: `${item.date.slice(5, 7)}/${item.date.slice(8)}`,
+											bookings: item.count,
+										}))}
+									/>
+								</>
+							)
+						)}
+					</>
 				)}
 			</main>
 		</>

@@ -1,224 +1,213 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { RefreshCcw, X } from "lucide-react";
-import { useParams, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
+import { useQueryClient } from '@tanstack/react-query'
+
+import { useEffect } from 'react'
+
+import { useSearchParams } from 'react-router-dom'
+
+import { toast } from 'sonner'
+
 import {
-  deleteApiOrganizationsOrganizationslugMembersMemberidMutationKey,
-  type GetApiOrganizationsOrganizationslugMembers200,
-  getApiOrganizationsOrganizationslugMembersQueryKey,
-  postApiOrganizationsOrganizationslugMembersMemberidTransferOwnershipMutationKey,
-  useDeleteApiOrganizationsOrganizationslugMembersMemberid,
-  useGetApiOrganizationsOrganizationslugMembers,
-  usePostApiOrganizationsOrganizationslugMembersMemberidTransferOwnership,
-} from "@/api/generated";
-import { Pagination } from "@/components/pagination";
+	type GetApiOrganizationsOrganizationslugMembers200,
+	useDeleteApiOrganizationsOrganizationslugMembersMemberid,
+	useGetApiOrganizationsOrganizationslugMembers,
+	usePatchApiOrganizationsOrganizationslugMembersMemberidRole,
+	usePostApiOrganizationsOrganizationslugMembersMemberidTransferOwnership,
+} from '@/api/generated'
+
+import { useOrganization } from '@/app/layouts/organization/organization-context'
+
+import { ConfirmationDialog } from '@/components/confirmation-dialog'
+
+import { Pagination } from '@/components/pagination'
+
+import { QueryFeedback } from '@/components/query-feedback'
+
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+
+import { Button } from '@/components/ui/button'
+
 import {
-  getInitialsFromEmail,
-  getInitialsFromName,
-} from "@/components/profile-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '@/components/ui/table'
 
-type Member = GetApiOrganizationsOrganizationslugMembers200["data"][0];
+import { formatBookingDate, parsePage } from '@/lib/booking'
 
-interface MembersTableRowProps {
-  member: Member;
-  organizationSlug: string;
-}
+import { invalidateOrganizationQueries } from '@/lib/react-query'
 
-function MembersTableRow({ member, organizationSlug }: MembersTableRowProps) {
-  const queryClient = useQueryClient();
+type Member = GetApiOrganizationsOrganizationslugMembers200['data'][number]
 
-  const initials = member.user.name
-    ? getInitialsFromName(member.user.name)
-    : getInitialsFromEmail(member.user.email);
+function MemberRow({ member }: { member: Member }) {
+	const { organization } = useOrganization()
 
-  const { mutateAsync: removeMember } =
-    useDeleteApiOrganizationsOrganizationslugMembersMemberid();
+	const client = useQueryClient()
 
-  const { mutateAsync: transferOwnership } =
-    usePostApiOrganizationsOrganizationslugMembersMemberidTransferOwnership();
+	const remove = useDeleteApiOrganizationsOrganizationslugMembersMemberid()
 
-  async function handleRemoveMember() {
-    try {
-      await removeMember({ organizationSlug, memberId: member.membership.id });
+	const transfer = usePostApiOrganizationsOrganizationslugMembersMemberidTransferOwnership()
 
-      await queryClient.invalidateQueries({
-        queryKey:
-          getApiOrganizationsOrganizationslugMembersQueryKey(organizationSlug),
-      });
+	const role = usePatchApiOrganizationsOrganizationslugMembersMemberidRole()
 
-      toast(`Member ${member.user.email} removed.`);
-    } catch {
-      toast.error("Failed to remove member. Try again in a few minutes");
-    }
-  }
+	const busy = remove.isPending || transfer.isPending || role.isPending
 
-  async function handleTransferownership() {
-    try {
-      await transferOwnership({
-        organizationSlug,
-        memberId: member.membership.id,
-      });
+	async function act(action: 'remove' | 'transfer' | 'role') {
+		const params = { organizationSlug: organization.slug, memberId: member.membership.id }
 
-      await queryClient.invalidateQueries({
-        queryKey:
-          getApiOrganizationsOrganizationslugMembersQueryKey(organizationSlug),
-      });
+		try {
+			if (action === 'role') await role.mutateAsync({ ...params, data: { role: 'MEMBER' } })
+			else await (action === 'remove' ? remove : transfer).mutateAsync(params)
 
-      toast(
-        `This organization owner now is ${member.user.name ?? member.user.email}`,
-      );
-    } catch {
-      toast.error("Failed to transfer ownership. Try again in a few minutes");
-    }
-  }
+			toast.success(
+				action === 'transfer'
+					? 'Ownership transferred'
+					: action === 'role'
+						? 'Member role updated'
+						: 'Member removed'
+			)
+		} finally {
+			await invalidateOrganizationQueries(client, organization.slug)
+		}
+	}
 
-  return (
-    <TableRow>
-      <TableCell align="center">
-        <Avatar>
-          <AvatarImage src={member.user.avatarUrl ?? undefined} />
-          <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
-      </TableCell>
+	const owner = member.membership.role === 'OWNER'
 
-      <TableCell>
-        <span className="font-medium">{member.user.name}</span>
-      </TableCell>
-
-      <TableCell>
-        <span className="text-muted-foreground">{member.user.email}</span>
-      </TableCell>
-
-      <TableCell>
-        <Select defaultValue={member.membership.role}>
-          <SelectTrigger className="h-9">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Role</SelectLabel>
-              <SelectItem value="MEMBER">
-                <span>Member</span>
-              </SelectItem>
-              <SelectItem value="BILLING">Billing</SelectItem>
-              <SelectItem value="OWNER">Owner</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </TableCell>
-
-      <TableCell>
-        {format(member.membership.createdAt, "dd MMM yyyy")}
-      </TableCell>
-
-      <TableCell>
-        <Button
-          variant="outline"
-          className="gap-2"
-          type="button"
-          onClick={handleTransferownership}
-        >
-          <RefreshCcw className="size-4" />
-          Transfer ownership
-        </Button>
-      </TableCell>
-
-      <TableCell>
-        <Button
-          variant="ghost"
-          className="gap-2"
-          type="button"
-          onClick={handleRemoveMember}
-        >
-          <X className="size-4" />
-          Remove
-        </Button>
-      </TableCell>
-    </TableRow>
-  );
+	return (
+		<TableRow>
+			<TableCell>
+				<Avatar>
+					<AvatarImage src={member.user.avatarUrl ?? undefined} />
+					<AvatarFallback>
+						{(member.user.name || member.user.email).slice(0, 2).toUpperCase()}
+					</AvatarFallback>
+				</Avatar>
+			</TableCell>
+			<TableCell>{member.user.name || '—'}</TableCell>
+			<TableCell>{member.user.email}</TableCell>
+			<TableCell>{member.membership.role}</TableCell>
+			<TableCell>{formatBookingDate(member.membership.createdAt, 'DD MMM YYYY')}</TableCell>
+			<TableCell>
+				<div className="flex gap-2">
+					{member.membership.role === 'BILLING' && (
+						<ConfirmationDialog
+							title="Change to Member?"
+							description={`Convert the legacy Billing role for ${member.user.email} to Member.`}
+							onConfirm={() => act('role')}
+						>
+							<Button variant="outline" size="sm" disabled={busy}>
+								Change to Member
+							</Button>
+						</ConfirmationDialog>
+					)}
+					{!owner && (
+						<>
+							<ConfirmationDialog
+								title="Transfer ownership?"
+								description={`${member.user.email} will become the owner. You will lose management access.`}
+								onConfirm={() => act('transfer')}
+							>
+								<Button variant="outline" size="sm" disabled={busy}>
+									Transfer ownership
+								</Button>
+							</ConfirmationDialog>
+							<ConfirmationDialog
+								title="Remove member?"
+								description={`${member.user.email} will lose access to this organization.`}
+								destructive
+								onConfirm={() => act('remove')}
+							>
+								<Button variant="ghost" size="sm" disabled={busy}>
+									Remove
+								</Button>
+							</ConfirmationDialog>
+						</>
+					)}
+				</div>
+			</TableCell>
+		</TableRow>
+	)
 }
 
 export function MembersTable() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { slug: organizationSlug } = useParams();
+	const { organization, isOwner } = useOrganization()
 
-  if (!organizationSlug) {
-    throw new Error("Organization slug is missing");
-  }
+	const [params, setParams] = useSearchParams()
 
-  const pageIndex = searchParams.get("page") ?? "1";
+	const page = parsePage(params.get('page'))
 
-  const { data: membersList } = useGetApiOrganizationsOrganizationslugMembers(
-    organizationSlug,
-    {
-      page: pageIndex,
-      limit: "10",
-    },
-  );
+	const query = useGetApiOrganizationsOrganizationslugMembers(
+		organization.slug,
+		{
+			page: String(page),
+			limit: '10',
+			name: params.get('name') || undefined,
+			email: params.get('email') || undefined,
+		},
+		{ query: { enabled: isOwner, retry: false } }
+	)
 
-  function handlePaginate(page: number) {
-    setSearchParams((url) => {
-      url.set("page", page.toString());
+	useEffect(() => {
+		if (
+			(params.has('page') && params.get('page') !== String(page)) ||
+			(query.data && page > Math.max(1, Math.ceil(query.data.meta.total / 10)))
+		)
+			setParams(
+				(url) => {
+					url.delete('page')
+					return url
+				},
+				{ replace: true }
+			)
+	}, [params, setParams, page, query.data])
 
-      return url;
-    });
-  }
+	if (!isOwner) return <QueryFeedback message="Only the owner can view and manage members." />
 
-  return (
-    <>
-      <div className="overflow-hidden rounded-sm border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-15" />
-              <TableHead className="w-62">Name</TableHead>
-              <TableHead className="w-78">E-mail</TableHead>
-              <TableHead className="w-54">Role</TableHead>
-              <TableHead className="w-68">Member since</TableHead>
-              <TableHead className="w-46" />
-              <TableHead className="w-24" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {membersList?.data.map((member) => (
-              <MembersTableRow
-                key={member.user.id}
-                member={member}
-                organizationSlug={organizationSlug}
-              />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+	if (query.isPending) return <QueryFeedback loading />
 
-      {membersList?.data && (
-        <Pagination
-          onPageChange={handlePaginate}
-          page={membersList.meta.page}
-          limit={membersList.meta.limit}
-          total={membersList.meta.total}
-        />
-      )}
-    </>
-  );
+	if (query.isError)
+		return <QueryFeedback message="Could not load members." onRetry={() => void query.refetch()} />
+
+	return (
+		<>
+			{!query.data?.data.length ? (
+				<QueryFeedback message="No members found for these filters." />
+			) : (
+				<div className="overflow-hidden rounded-sm border">
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead />
+								<TableHead>Name</TableHead>
+								<TableHead>E-mail</TableHead>
+								<TableHead>Role</TableHead>
+								<TableHead>Member since</TableHead>
+								<TableHead>Actions</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{query.data.data.map((member) => (
+								<MemberRow key={member.membership.id} member={member} />
+							))}
+						</TableBody>
+					</Table>
+				</div>
+			)}
+			{query.data && (
+				<Pagination
+					page={page}
+					limit={10}
+					total={query.data.meta.total}
+					onPageChange={(value) =>
+						setParams((url) => {
+							url.set('page', String(value))
+							return url
+						})
+					}
+				/>
+			)}
+		</>
+	)
 }

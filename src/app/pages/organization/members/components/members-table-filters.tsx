@@ -1,95 +1,63 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AtSign, Search, X } from 'lucide-react'
-import { Controller, useForm } from 'react-hook-form'
+
+import { useEffect } from 'react'
+
+import { useForm } from 'react-hook-form'
+
 import { useSearchParams } from 'react-router-dom'
-import z from 'zod'
+
+import { z } from 'zod'
+
 import { Button } from '@/components/ui/button'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectLabel,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
 
-const membersTableFilterFormSchema = z.object({
-	name: z.string(),
-	email: z.email(),
-	role: z.enum(['member', 'owner', 'billing']),
-})
+import { Input } from '@/components/ui/input'
 
-type MembersTableFilterFormType = z.infer<typeof membersTableFilterFormSchema>
+const schema = z.object({ name: z.string(), email: z.string() })
 
 export function MembersTableFilters() {
-	const [_searchParams, setSearchParams] = useSearchParams()
+	const [params, setParams] = useSearchParams()
 
-	const { register, handleSubmit, control, reset } = useForm<MembersTableFilterFormType>({
-		resolver: zodResolver(membersTableFilterFormSchema),
+	const { register, handleSubmit, reset } = useForm<z.infer<typeof schema>>({
+		resolver: zodResolver(schema),
 	})
 
-	function handleFilterMembers(_data: MembersTableFilterFormType) {
-		setSearchParams((url) => {
-			return url
-		})
-	}
-
-	function handleClearFilters() {
-		setSearchParams((url) => {
-			return url
-		})
-
-		reset()
-	}
+	useEffect(() => {
+		reset({ name: params.get('name') ?? '', email: params.get('email') ?? '' })
+	}, [params, reset])
 
 	return (
-		<form onSubmit={handleSubmit(handleFilterMembers)}>
-			<div className="flex gap-2 w-fit">
-				<InputGroup>
-					<InputGroupInput {...register('name')} type="text" placeholder="Name..." />
-					<InputGroupAddon>
-						<Search />
-					</InputGroupAddon>
-				</InputGroup>
-
-				<InputGroup>
-					<InputGroupInput {...register('email')} type="email" placeholder="E-mail..." />
-					<InputGroupAddon>
-						<AtSign />
-					</InputGroupAddon>
-				</InputGroup>
-
-				<Controller
-					control={control}
-					name="role"
-					render={({ field }) => (
-						<Select onValueChange={field.onChange} value={field.value} defaultValue="all">
-							<SelectTrigger className="h-9 w-full">
-								<SelectValue placeholder="Status" />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectGroup>
-									<SelectLabel>Role</SelectLabel>
-									<SelectItem value="all">All roles</SelectItem>
-									<SelectItem value="member">Member</SelectItem>
-									<SelectItem value="billing">Billing</SelectItem>
-								</SelectGroup>
-							</SelectContent>
-						</Select>
-					)}
-				/>
-
-				<Button variant="secondary" type="submit">
-					Search
-				</Button>
-
-				<Button variant="ghost" type="button" onClick={handleClearFilters}>
-					<X className="size-4" />
-					Clean filters
-				</Button>
-			</div>
+		<form
+			className="flex flex-wrap gap-2"
+			onSubmit={handleSubmit((data) =>
+				setParams((url) => {
+					url.delete('page')
+					url.delete('role')
+					for (const key of ['name', 'email'] as const) {
+						if (data[key].trim()) url.set(key, data[key].trim())
+						else url.delete(key)
+					}
+					return url
+				})
+			)}
+		>
+			<Input
+				className="w-full sm:w-40"
+				aria-label="Member name"
+				placeholder="Name…"
+				{...register('name')}
+			/>
+			<Input
+				className="w-full sm:w-48"
+				aria-label="Member email"
+				placeholder="E-mail…"
+				{...register('email')}
+			/>
+			<Button type="submit" variant="secondary">
+				Search
+			</Button>
+			<Button type="button" variant="ghost" onClick={() => setParams({})}>
+				Clear filters
+			</Button>
 		</form>
 	)
 }

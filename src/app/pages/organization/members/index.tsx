@@ -1,6 +1,8 @@
 import { UserRoundPlus } from 'lucide-react'
 import { useParams } from 'react-router-dom'
+import { useOrganization } from '@/app/layouts/organization/organization-context'
 import { PageTitle } from '@/components/page-title'
+import { QueryFeedback } from '@/components/query-feedback'
 import TextFlip from '@/components/text-flip'
 import { Button } from '@/components/ui/button'
 import { InviteMemberDialog } from './components/invite-member-dialog'
@@ -9,6 +11,8 @@ import { MembersTableFilters } from './components/members-table-filters'
 
 export function OrganizationMembersPage() {
 	const { slug } = useParams<{ slug: string }>()
+	const { isOwner } = useOrganization()
+	if (!isOwner) return <QueryFeedback message="Only the owner can view and manage members." />
 
 	return (
 		<>
@@ -23,7 +27,7 @@ export function OrganizationMembersPage() {
 				</header>
 
 				<div className="space-y-6">
-					<div className="flex justify-between">
+					<div className="flex flex-wrap justify-between gap-3">
 						<MembersTableFilters />
 
 						<InviteMemberDialog>

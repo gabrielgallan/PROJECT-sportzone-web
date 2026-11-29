@@ -1,27 +1,23 @@
 import { ChevronLeft } from 'lucide-react'
-import { format } from 'date-fns'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import type { BookingWithCourt } from '@/types/booking'
+import { type ApiBooking, formatBookingDate } from '@/lib/booking'
 
 interface BookingDetailsHeaderProps {
-	booking: BookingWithCourt
+	booking: ApiBooking
+	courtName: string
 }
-
-export function BookingDetailsHeader({ booking }: BookingDetailsHeaderProps) {
+export function BookingDetailsHeader({ booking, courtName }: BookingDetailsHeaderProps) {
 	return (
-		<header className="flex justify-between items-start">
+		<header className="flex justify-between items-start gap-4">
 			<div className="space-y-1">
 				<h1 className="text-xl md:text-2xl font-semibold tracking-tight">Booking details</h1>
-
 				<span className="text-sm md:text-base text-muted-foreground">
-					View the details and status of your court reservation for {format(booking.startDate, 'dd MMM')}{' '}
-					on {booking.court.name}
+					View your reservation for {formatBookingDate(booking.startsAt, 'DD MMM')} at {courtName}
 				</span>
 			</div>
-
 			<Link to="/my-bookings">
-				<Button className="flex items-center justify-between py-4" variant="ghost">
+				<Button variant="ghost">
 					<ChevronLeft className="size-4" />
 					Back
 				</Button>

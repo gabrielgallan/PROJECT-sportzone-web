@@ -1,7 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { usePatchApiPasswordReset } from '@/api/generated'
 import { PageTitle } from '@/components/page-title'
@@ -21,12 +20,6 @@ export function ResetPasswordPage() {
 
 	const recoverCode = searchParams.get('code')
 
-	if (!recoverCode) {
-		toast.error('Failed to reset your password. Try again in a few minutes')
-
-		navigate('/auth/forgot-password')
-	}
-
 	const { mutateAsync: resetPassword } = usePatchApiPasswordReset()
 
 	const {
@@ -36,10 +29,13 @@ export function ResetPasswordPage() {
 	} = useForm<ResetPasswordFormType>()
 
 	async function handleRequestPasswordRecover({ password }: ResetPasswordFormType) {
+		if (!recoverCode) return
 		await resetPassword({ data: { recoverCode, password } })
 
 		navigate('/auth/sign-in')
 	}
+
+	if (!recoverCode) return <Navigate to="/auth/forgot-password" replace />
 
 	return (
 		<>

@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LocateIcon, Search, X } from 'lucide-react'
+import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -20,7 +21,7 @@ import {
 const filterSchema = z.object({
 	name: z.string().optional(),
 	address: z.string().optional(),
-	sports: z.enum(['all', 'soccer', 'volley', 'football']).optional(),
+	sports: z.enum(['all', 'soccer', 'volley', 'basketball', 'football']).optional(),
 })
 
 type FilterSchema = z.infer<typeof filterSchema>
@@ -37,8 +38,19 @@ export function DiscoverCourtFilters() {
 		},
 	})
 
+	useEffect(() => {
+		const sports = filterSchema.shape.sports.safeParse(searchParams.get('sports') ?? 'all')
+		reset({
+			name: searchParams.get('name') ?? '',
+			address: searchParams.get('address') ?? '',
+			sports: sports.success ? sports.data : 'all',
+		})
+	}, [searchParams, reset])
+
 	function handleFilter(data: FilterSchema) {
 		setSearchParams((url) => {
+			url.delete('latitude')
+			url.delete('longitude')
 			if (data.name?.trim()) {
 				url.set('name', data.name.trim())
 			} else {
@@ -167,7 +179,12 @@ export function DiscoverCourtFilters() {
 					/>
 
 					<div className="flex gap-2">
-						<Button type="submit" variant="secondary" className="flex-1 md:flex-none">
+						<Button
+							type="submit"
+							aria-label="Search courts"
+							variant="secondary"
+							className="flex-1 md:flex-none"
+						>
 							<Search className="size-4" />
 						</Button>
 
@@ -175,6 +192,7 @@ export function DiscoverCourtFilters() {
 							type="button"
 							variant="secondary"
 							className="flex-1 md:flex-none"
+							aria-label="Use current location"
 							onClick={handleUseCurrentLocation}
 						>
 							<LocateIcon className="size-4" />

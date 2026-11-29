@@ -11,22 +11,19 @@ export function CheckoutPolicyCard() {
 					</div>
 					<div>
 						<CardTitle>Cancellation policy</CardTitle>
-						<CardDescription>Designed to keep checkout clear and reassuring.</CardDescription>
+						<CardDescription>Manage your reservation before it starts.</CardDescription>
 					</div>
 				</div>
 			</CardHeader>
 
 			<CardContent className="space-y-4">
 				<p className="leading-relaxed text-muted-foreground">
-					Free cancellation is available up to 24 hours before the booking start time. After that
-					window, fees may apply according to the venue policy.
+					You can cancel your reservation any time before its start time through My Bookings.
 				</p>
 
 				<div className="flex items-center gap-2 text-muted-foreground/65 text-xs">
 					<CircleAlert className="size-4" />
-					<span>
-						This message is informational only in this prototype and does not trigger any action.
-					</span>
+					<span>Your cancellation releases the reserved time for other players.</span>
 				</div>
 			</CardContent>
 		</Card>

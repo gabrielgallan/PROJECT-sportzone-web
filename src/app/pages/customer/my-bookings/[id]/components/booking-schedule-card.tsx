@@ -1,19 +1,23 @@
-import { format, formatDistanceToNow } from 'date-fns'
+import { formatDistanceToNow } from 'date-fns'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { BookingWithCourt } from '@/types/booking'
+import { useBookingTimeFormatter } from '@/hooks/use-booking-time-formatter'
+import { type ApiBooking, formatBookingDate } from '@/lib/booking'
 
 interface BookingScheduleCardProps {
-	booking: BookingWithCourt
-	intervalWithSeparator: string
+	booking: ApiBooking
 }
 
-export function BookingScheduleCard({ booking, intervalWithSeparator }: BookingScheduleCardProps) {
+export function BookingScheduleCard({ booking }: BookingScheduleCardProps) {
+	const { intervalWithSeparator } = useBookingTimeFormatter({
+		startDate: new Date(booking.startsAt),
+		endDate: new Date(booking.endsAt),
+	})
 	return (
 		<Card className="gap-4">
 			<CardHeader>
 				<CardTitle className="text-base">Schedule information</CardTitle>
 				<CardDescription>
-					Your booking starts {formatDistanceToNow(booking.startDate, { addSuffix: true })}
+					Your booking starts {formatDistanceToNow(new Date(booking.startsAt), { addSuffix: true })}
 				</CardDescription>
 			</CardHeader>
 
@@ -21,7 +25,7 @@ export function BookingScheduleCard({ booking, intervalWithSeparator }: BookingS
 				<div className="flex items-center gap-3 rounded-lg bg-muted/80 dark:bg-muted/20 px-4 py-3">
 					<div>
 						<p className="text-muted-foreground text-xs">Date</p>
-						<p className="font-mono text-sm font-medium">{format(booking.startDate, 'MMM dd, yyyy')}</p>
+						<p className="font-mono text-sm font-medium">{formatBookingDate(booking.startsAt)}</p>
 					</div>
 				</div>
 

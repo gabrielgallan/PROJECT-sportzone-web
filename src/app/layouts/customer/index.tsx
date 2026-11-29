@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useGetApiProfile } from '@/api/generated'
+import { QueryFeedback } from '@/components/query-feedback'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { CustomerBottomNav } from './components/customer-bottom-nav'
@@ -7,7 +8,7 @@ import { CustomerHeader } from './components/customer-header'
 import { CustomerSidebar } from './components/customer-sidebar'
 
 export function CustomerLayout() {
-	const { data, error, isLoading } = useGetApiProfile({
+	const { data, error, isLoading, refetch } = useGetApiProfile({
 		query: {
 			retry: false,
 			refetchOnWindowFocus: false,
@@ -16,12 +17,22 @@ export function CustomerLayout() {
 	})
 
 	if (isLoading) {
-		return null
+		return <QueryFeedback loading />
 	}
 
-	if (error || !data) {
+	if (error?.response?.status === 401) {
 		return <Navigate to="/auth/sign-in" replace />
 	}
+
+	if (error || !data)
+		return (
+			<QueryFeedback
+				message="Could not load your account."
+				onRetry={() => {
+					void refetch()
+				}}
+			/>
+		)
 
 	return (
 		<TooltipProvider>

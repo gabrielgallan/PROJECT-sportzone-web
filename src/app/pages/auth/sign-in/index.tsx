@@ -13,6 +13,7 @@ import { Field, FieldSeparator } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuthProvider } from '@/hooks/use-oauth-provider'
+import { queryClient } from '@/lib/react-query'
 
 const signInFormSchema = z.object({
 	email: z.email(),
@@ -44,13 +45,14 @@ export function SignInPage() {
 	async function handleSignIn({ email, password }: SignInFormType) {
 		const { token } = await authenticate({ data: { email, password } })
 
+		queryClient.clear()
 		Cookies.set('access-token', token)
 
 		toast.success('Signed in successfully.', {
 			position: 'top-right',
 		})
 
-		navigate('/')
+		navigate('/discover', { replace: true })
 	}
 
 	return (

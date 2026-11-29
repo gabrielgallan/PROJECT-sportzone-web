@@ -37,7 +37,7 @@ export function BookingHistoryCard({ item }: BookingHistoryCardProps) {
 				{/* Image */}
 				<div className="h-40 md:h-full overflow-hidden rounded-t-xl md:rounded-none md:rounded-l-xl">
 					<img
-						src={court.coverUrl!}
+						src={court.coverUrl ?? undefined}
 						alt={court.name}
 						loading="lazy"
 						className="h-full w-full object-cover"
@@ -62,8 +62,8 @@ export function BookingHistoryCard({ item }: BookingHistoryCardProps) {
 							</div>
 						</div>
 
-						<div className="hidden md:flex">
-							<BookingStatusBadge status={booking.status} />
+						<div className="flex">
+							<BookingStatusBadge status={booking.status} isExpired={booking.isExpired} />
 						</div>
 					</div>
 

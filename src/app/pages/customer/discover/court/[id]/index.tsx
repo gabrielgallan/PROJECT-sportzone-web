@@ -2,20 +2,36 @@ import { BadgeCheck, ChevronLeft, MapPin, Star } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useGetApiCourtsCourtid } from '@/api/generated'
 import { PageTitle } from '@/components/page-title'
+import { QueryFeedback } from '@/components/query-feedback'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { getCourtDetails } from '@/mocks/courts'
 import { BookCourtDialog } from './components/book-court-dialog'
 import { CourtImageCarousel } from './components/court-images-carousel'
 import { CourtLocationMap } from './components/court-location-map'
 import { ReviewsSection } from './components/reviews-section'
 
-const _courtMock = getCourtDetails('1')
-
 export function CourtDetailsPage() {
 	const { courtId } = useParams<{ courtId: string }>()
 
-	const { data } = useGetApiCourtsCourtid(courtId)
+	const { data, isLoading, error, refetch } = useGetApiCourtsCourtid(courtId ?? '', {
+		query: { enabled: !!courtId, retry: false },
+	})
+	if (isLoading) return <QueryFeedback loading />
+	if (error || !data)
+		return (
+			<main className="p-6">
+				<QueryFeedback
+					message={
+						error?.response?.status === 404 ? 'Court not found.' : 'Could not load this court.'
+					}
+					onRetry={() => {
+						void refetch()
+					}}
+				>
+					<Link to="/discover">Back to Discover</Link>
+				</QueryFeedback>
+			</main>
+		)
 
 	return (
 		<>
@@ -103,14 +119,15 @@ export function CourtDetailsPage() {
 										<span className="text-sm text-muted-foreground"> / hour</span>
 									</div>
 
-									<div className="flex items-center gap-2 font-semibold text-muted-foreground animate-pulse">
+									<div className="flex items-center gap-2 font-semibold text-muted-foreground">
 										<span className="block h-2 w-2 rounded-full bg-muted-foreground" />
-										Available Now
+										{data.court.status === 'ONLINE' ? 'Open for bookings' : 'Currently unavailable'}
 									</div>
 
 									<BookCourtDialog court={{ id: data.court.courtId, name: data.court.name }}>
 										<Button
 											type="button"
+											disabled={data.court.status !== 'ONLINE'}
 											className="w-full mt-6 py-6 text-sm hover:opacity-90 cursor-pointer"
 										>
 											<BadgeCheck className="size-4" />
@@ -121,7 +138,7 @@ export function CourtDetailsPage() {
 
 								<div className="mx-auto">
 									<span className="text-xs text-muted-foreground">
-										Free cancellation up to 24 hours before booking
+										Cancel any time before your booking starts
 									</span>
 								</div>
 							</Card>

@@ -36,7 +36,11 @@ export function useAvailableDurations({
 		const range = slots.slice(selectedSlotIndex, selectedSlotIndex + hours)
 
 		const hasFullRange = range.length === hours
-		const isRangeAvailable = range.every((slot) => slot.available)
+		const isRangeAvailable = range.every(
+			(slot, index) =>
+				slot.available &&
+				new Date(slot.time).getTime() === new Date(selectedSlot.time).getTime() + index * 3600000
+		)
 
 		return {
 			hours,

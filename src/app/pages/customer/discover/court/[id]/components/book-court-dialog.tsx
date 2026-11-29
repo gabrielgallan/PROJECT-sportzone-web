@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
 import type { ReactNode } from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import z from 'zod'
@@ -18,6 +18,13 @@ import {
 	DialogTrigger,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import {
+	bookingCalendarDate,
+	formatBookingDate,
+	HOUR_IN_MS,
+	hasAvailableBookingRange,
+	isValidBookingRange,
+} from '@/lib/booking'
 import { BookingTimePicker, type TimeSlot } from './booking-time-picker'
 
 interface BookCourtDialogProps {
@@ -56,7 +63,7 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 	} = useForm<BookCourtFormType>({
 		resolver: zodResolver(bookCourtFormSchema),
 		defaultValues: {
-			date: new Date(),
+			date: bookingCalendarDate(),
 			startTime: '',
 			duration: 0,
 		},
@@ -75,6 +82,8 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 	} = useGetApiCourtsCourtidTimeSlotsDate(court.id, formattedDate, {
 		query: {
 			enabled: open && !!formattedDate,
+			staleTime: 0,
+			refetchOnMount: 'always',
 		},
 	})
 
@@ -83,16 +92,31 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 			timeSlots?.timeSlots.map((slot) => ({
 				id: slot.time,
 				time: slot.time,
-				label: format(new Date(slot.time), 'HH:mm'),
+				label: formatBookingDate(slot.time, 'HH:mm'),
 				available: slot.available,
 			})) ?? [],
 		[timeSlots]
 	)
 
+	useEffect(() => {
+		if (
+			selectedStartTime &&
+			!slots.some((slot) => slot.time === selectedStartTime && slot.available)
+		) {
+			setValue('startTime', '')
+			setValue('duration', 0)
+		}
+	}, [slots, selectedStartTime, setValue])
+
 	function handleBookCourt(data: BookCourtFormType) {
 		const start = new Date(data.startTime)
 		const end = new Date(start)
-		end.setHours(end.getHours() + data.duration)
+		end.setTime(start.getTime() + data.duration * HOUR_IN_MS)
+		if (!isValidBookingRange(start, end) || !hasAvailableBookingRange(slots, start, end)) {
+			setValue('startTime', '')
+			setValue('duration', 0)
+			return
+		}
 
 		const searchParams = new URLSearchParams({
 			start: start.toISOString(),
@@ -107,7 +131,7 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 
 		if (nextOpen) {
 			reset({
-				date: new Date(),
+				date: bookingCalendarDate(),
 				startTime: '',
 				duration: 0,
 			})
@@ -139,6 +163,14 @@ export function BookCourtDialog({ court, children }: BookCourtDialogProps) {
 							render={({ field }) => (
 								<DatePicker
 									date={field.value}
+									disabled={{
+										before: bookingCalendarDate(),
+										after: new Date(
+											bookingCalendarDate().getFullYear(),
+											bookingCalendarDate().getMonth(),
+											bookingCalendarDate().getDate() + 90
+										),
+									}}
 									onDateChange={(date) => {
 										field.onChange(date)
 										setValue('startTime', '', { shouldValidate: false })

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePostApiSessionsGithub } from '@/api/generated'
+import { queryClient } from '@/lib/react-query'
 
 export function GithubCallback() {
 	const navigate = useNavigate()
@@ -20,9 +21,10 @@ export function GithubCallback() {
 
 		authenticateWithGithub({ data: { code } })
 			.then(({ token }) => {
+				queryClient.clear()
 				Cookies.set('access-token', token)
 
-				navigate('/')
+				navigate('/discover', { replace: true })
 			})
 			.catch(() => {
 				toast.error('Failed to authenticate with GitHub. Try again in a few minutes.')

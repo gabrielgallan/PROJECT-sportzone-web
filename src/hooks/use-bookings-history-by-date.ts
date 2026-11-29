@@ -1,6 +1,6 @@
-import { format } from 'date-fns'
 import { useMemo } from 'react'
 import type { GetApiBookings200 } from '@/api/generated'
+import { formatBookingDate } from '@/lib/booking'
 
 type BookingListItem = GetApiBookings200['data'][0]
 
@@ -25,8 +25,8 @@ export function useBookingsHistoryByDate(
 
 		for (const item of sortedBookings) {
 			const createdAt = new Date(item.booking.createdAt)
-			const dateKey = format(createdAt, 'yyyy-MM-dd')
-			const dateLabel = format(createdAt, 'MMM dd, yyyy')
+			const dateKey = formatBookingDate(createdAt, 'YYYY-MM-DD')
+			const dateLabel = formatBookingDate(createdAt)
 			const currentGroup = bookingsByDate.get(dateKey)
 
 			if (currentGroup) {

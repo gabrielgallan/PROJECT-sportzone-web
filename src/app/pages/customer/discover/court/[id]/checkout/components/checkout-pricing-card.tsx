@@ -1,5 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { differenceInHours } from 'date-fns'
 import { Loader2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePostApiCourtsCourtidBookings } from '@/api/generated'
 import { Button } from '@/components/ui/button'
@@ -12,6 +16,8 @@ import {
 	CardTitle,
 } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import { isValidBookingRange } from '@/lib/booking'
+import { invalidateBookingQueries } from '@/lib/react-query'
 
 export function formatCurrency(value: number) {
 	return new Intl.NumberFormat('en-US', {
@@ -22,6 +28,8 @@ export function formatCurrency(value: number) {
 
 interface CheckoutPricingCardProps {
 	courtId: string
+	canConfirm: boolean
+	onRefresh: () => void
 	startDate: Date
 	endDate: Date
 	pricePerHourInCents: number
@@ -32,17 +40,31 @@ export function CheckoutPricingCard({
 	endDate,
 	pricePerHourInCents,
 	courtId,
+	canConfirm,
+	onRefresh,
 }: CheckoutPricingCardProps) {
 	const durationInHours = differenceInHours(endDate, startDate)
 	const totalInCents = pricePerHourInCents * durationInHours
 
-	const { mutateAsync: confirmBooking, isPending } = usePostApiCourtsCourtidBookings()
+	const { mutateAsync: confirmBooking, isPending } = usePostApiCourtsCourtidBookings({
+		mutation: { retry: false },
+	})
+	const navigate = useNavigate()
+	const client = useQueryClient()
+	const submitting = useRef(false)
+	const [error, setError] = useState('')
 
 	async function handleConfirmBooking() {
+		if (submitting.current || !canConfirm || !isValidBookingRange(startDate, endDate)) {
+			onRefresh()
+			return
+		}
+		submitting.current = true
+		setError('')
 		const toastId = toast.loading('Confirming your booking...')
 
 		try {
-			await confirmBooking({
+			const { bookingId } = await confirmBooking({
 				courtId,
 				data: {
 					startDate: startDate.toISOString(),
@@ -52,13 +74,20 @@ export function CheckoutPricingCard({
 
 			toast.success('Booking confirmed successfully', {
 				id: toastId,
-				description: 'Your reservation was created. You can now continue to payment.',
+				description: 'Your reservation is ready.',
 			})
-		} catch {
-			toast.error('Could not confirm booking', {
-				id: toastId,
-				description: 'Please check your connection and try again.',
-			})
+			void invalidateBookingQueries(client, courtId, bookingId)
+			navigate(`/my-bookings/${bookingId}`, { replace: true })
+		} catch (failure) {
+			const message =
+				isAxiosError(failure) && failure.response
+					? (failure.response.data?.message ?? 'Could not confirm this booking.')
+					: 'Connection interrupted. Check My Bookings before trying again.'
+			setError(message)
+			toast.error('Could not confirm booking', { id: toastId, description: message })
+			onRefresh()
+		} finally {
+			submitting.current = false
 		}
 	}
 
@@ -72,7 +101,7 @@ export function CheckoutPricingCard({
 			<CardContent className="grid gap-4">
 				<div className="py-6">
 					<p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-						Total due
+						Estimated total
 					</p>
 
 					<div className="mt-3 flex items-end justify-between gap-3">
@@ -117,7 +146,24 @@ export function CheckoutPricingCard({
 			</CardContent>
 
 			<CardFooter className="flex-col items-stretch gap-4 border-0 bg-background">
-				<Button type="button" onClick={handleConfirmBooking} disabled={isPending} className="py-6">
+				{error && (
+					<div role="alert" className="text-sm text-destructive">
+						<p>{error}</p>
+						<Link to="/my-bookings" className="underline">
+							Check My Bookings
+						</Link>
+						<br />
+						<Link to={`/discover/court/${courtId}`} className="underline">
+							Choose another time
+						</Link>
+					</div>
+				)}
+				<Button
+					type="button"
+					onClick={handleConfirmBooking}
+					disabled={isPending || !canConfirm}
+					className="py-6"
+				>
 					{isPending ? (
 						<>
 							<Loader2 className="size-4 animate-spin" />
@@ -129,7 +175,7 @@ export function CheckoutPricingCard({
 				</Button>
 
 				<p className="text-center text-xs leading-relaxed text-muted-foreground">
-					You can review the payment step after confirming this reservation summary.
+					Your reservation is confirmed immediately. No payment is processed in this app.
 				</p>
 			</CardFooter>
 		</Card>

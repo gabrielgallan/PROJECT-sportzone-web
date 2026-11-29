@@ -1,8 +1,8 @@
-import { format } from 'date-fns'
 import { MapPin } from 'lucide-react'
-import { type GetApiCourtsCourtid200 } from '@/api/generated'
+import type { GetApiCourtsCourtid200 } from '@/api/generated'
 import { Card, CardContent } from '@/components/ui/card'
 import { useBookingTimeFormatter } from '@/hooks/use-booking-time-formatter'
+import { formatBookingDate } from '@/lib/booking'
 
 interface CheckoutBookingCardProps {
 	court: GetApiCourtsCourtid200['court']
@@ -54,7 +54,7 @@ export function CheckoutBookingCard({ court, startDate, endDate }: CheckoutBooki
 				<div className="grid gap-4 p-6">
 					<div className="space-y-2">
 						<h1 className="text-2xl font-semibold tracking-tight">
-							{format(startDate, 'EEEE, MMM dd')}
+							{formatBookingDate(startDate, 'dddd, MMM DD')}
 						</h1>
 						<p className="text-sm text-muted-foreground">
 							Review your selected court and schedule before confirming.
@@ -65,7 +65,7 @@ export function CheckoutBookingCard({ court, startDate, endDate }: CheckoutBooki
 						<div className="flex flex-col gap-1 bg-muted dark:bg-muted/20 rounded-xs border-l-3 border-primary px-4 py-3">
 							<p>Date</p>
 							<p className="font-mono font-medium text-foreground text-sm">
-								{format(startDate, 'MMM dd, yyyy')}
+								{formatBookingDate(startDate)}
 							</p>
 						</div>
 
@@ -82,8 +82,7 @@ export function CheckoutBookingCard({ court, startDate, endDate }: CheckoutBooki
 							What happens next
 						</p>
 						<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-							After confirmation, your booking summary will be ready for payment and support
-							follow-up if needed.
+							After confirmation, you can find your reservation and manage it in My Bookings.
 						</p>
 					</div>
 				</div>

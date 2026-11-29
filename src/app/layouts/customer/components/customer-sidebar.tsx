@@ -1,4 +1,4 @@
-import { BadgeCheck, HelpCircle, MapPin, Settings, Volleyball } from 'lucide-react'
+import { Box, HelpCircle, Settings, Tickets, Volleyball } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import {
 	Sidebar,
@@ -19,12 +19,12 @@ const sidebarGroups = [
 			{
 				title: 'Discover',
 				url: '/discover',
-				icon: MapPin,
+				icon: Box,
 			},
 			{
 				title: 'My Bookings',
 				url: '/my-bookings',
-				icon: BadgeCheck,
+				icon: Tickets,
 			},
 		],
 	},

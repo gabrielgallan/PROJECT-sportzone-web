@@ -1,10 +1,10 @@
-import { BadgeCheck, HelpCircle, MapPin, Settings } from 'lucide-react'
+import { Box, HelpCircle, Settings, Tickets } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
 const navItems = [
-	{ title: 'Discover', url: '/discover', icon: MapPin },
-	{ title: 'Bookings', url: '/my-bookings', icon: BadgeCheck },
+	{ title: 'Discover', url: '/discover', icon: Box },
+	{ title: 'Bookings', url: '/my-bookings', icon: Tickets },
 	{ title: 'Settings', url: '/settings', icon: Settings },
 	{ title: 'Help', url: '/support', icon: HelpCircle },
 ]

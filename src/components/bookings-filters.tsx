@@ -6,7 +6,6 @@ import { z } from 'zod'
 import { BookingStatusBadge } from '@/components/booking-status-badge'
 import { DateRangePicker } from '@/components/date-range-picker'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import {
 	Select,
 	SelectContent,
@@ -66,8 +65,7 @@ export function BookingsFilters() {
 	}
 	return (
 		<form onSubmit={handleFilter} className="space-y-2">
-			<div className="flex flex-col gap-2 md:flex-row md:items-center">
-				<Label>Scheduled date</Label>
+			<div className="flex w-fit flex-col gap-2 md:flex-row md:items-center">
 				<DateRangePicker value={range} onChange={setRange} />
 				<Select value={status} onValueChange={setStatus}>
 					<SelectTrigger className="w-full md:w-40">

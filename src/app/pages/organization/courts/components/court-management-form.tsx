@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -7,34 +8,42 @@ import { z } from 'zod'
 import {
 	type GetApiOrganizationsOrganizationslugCourtsCourtid200,
 	type PutApiOrganizationsOrganizationslugCourtsCourtidMutationRequest,
-	useGetApiSports,
 	usePatchApiOrganizationsOrganizationslugCourtsCourtidStatus,
 	usePostApiOrganizationsOrganizationslugCourts,
 	usePutApiOrganizationsOrganizationslugCourtsCourtid,
 } from '@/api/generated'
 import { useOrganization } from '@/app/layouts/organization/organization-context'
 import { ConfirmationDialog } from '@/components/confirmation-dialog'
-import { QueryFeedback } from '@/components/query-feedback'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { FieldError } from '@/components/ui/field'
+import { Separator } from '@/components/ui/separator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { apiErrorMessage } from '@/lib/api-error'
 import { invalidateOrganizationQueries } from '@/lib/react-query'
+import { CourtDetailsFields } from './court-details-fields'
 import { CourtImageFields, type CourtImageValue } from './court-image-fields'
+import { CourtOpeningHoursFields, formatCourtTime } from './court-opening-hours-fields'
 
 type Court = GetApiOrganizationsOrganizationslugCourtsCourtid200['court']
 
 const schema = z.object({
-	name: z.string().trim().min(1),
+	name: z.string().trim().min(1, 'Enter a court name.'),
 	description: z.string(),
-	address: z.string().trim().min(1),
+	address: z.string().trim().min(1, 'Enter the court address.'),
 
-	latitude: z.number().min(-90).max(90),
-	longitude: z.number().min(-180).max(180),
+	latitude: z
+		.number({ error: 'Enter a valid latitude.' })
+		.min(-90, 'Latitude must be between -90 and 90.')
+		.max(90, 'Latitude must be between -90 and 90.'),
+	longitude: z
+		.number({ error: 'Enter a valid longitude.' })
+		.min(-180, 'Longitude must be between -180 and 180.')
+		.max(180, 'Longitude must be between -180 and 180.'),
 
 	price: z
-		.number()
-		.nonnegative()
+		.number({ error: 'Enter a valid hourly price.' })
+		.nonnegative('Price cannot be negative.')
 		.max(21474836.47)
 		.refine(
 			(value) => Math.abs(value * 100 - Math.round(value * 100)) < 0.000001,
@@ -45,15 +54,12 @@ const schema = z.object({
 	closes: z.string(),
 })
 
-type Values = z.infer<typeof schema>
+export type CourtFormValues = z.infer<typeof schema>
 
-const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
-function time(value: number) {
-	return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`
-}
+type FormTab = 'details' | 'photos' | 'availability'
 
 function minutes(value: string) {
+	if (!/^(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)$/.test(value)) return Number.NaN
 	const [hours, mins] = value.split(':').map(Number)
 	return hours * 60 + mins
 }
@@ -72,8 +78,6 @@ export function CourtManagementForm({
 	const slug = organization.slug
 
 	const client = useQueryClient()
-
-	const sports = useGetApiSports()
 
 	const create = usePostApiOrganizationsOrganizationslugCourts()
 
@@ -104,14 +108,17 @@ export function CourtManagementForm({
 	const [uploading, setUploading] = useState(false)
 
 	const [message, setMessage] = useState('')
+	const [tab, setTab] = useState<FormTab>('details')
 
 	const submitting = useRef(false)
 
 	const {
 		register,
 		handleSubmit,
+		trigger,
+		setFocus,
 		formState: { errors, isSubmitting, dirtyFields },
-	} = useForm<Values>({
+	} = useForm<CourtFormValues>({
 		resolver: zodResolver(schema),
 		defaultValues: {
 			name: court?.name ?? '',
@@ -121,8 +128,8 @@ export function CourtManagementForm({
 			longitude: court?.longitude,
 
 			price: (court?.pricePerHour ?? 0) / 100,
-			opens: time(court?.openingHours[0]?.opensAtInMinutes ?? 480),
-			closes: time(court?.openingHours[0]?.closesAtInMinutes ?? 1320),
+			opens: formatCourtTime(court?.openingHours[0]?.opensAtInMinutes ?? 480),
+			closes: formatCourtTime(court?.openingHours[0]?.closesAtInMinutes ?? 1320),
 		},
 	})
 
@@ -138,7 +145,7 @@ export function CourtManagementForm({
 		])
 	}
 
-	async function submit(values: Values) {
+	async function submit(values: CourtFormValues) {
 		if (submitting.current || uploading) return
 
 		setMessage('')
@@ -152,15 +159,18 @@ export function CourtManagementForm({
 				!Number.isFinite(opensAtInMinutes) ||
 				!Number.isFinite(closesAtInMinutes) ||
 				opensAtInMinutes < 0 ||
+				opensAtInMinutes >= 1440 ||
 				closesAtInMinutes > 1440 ||
 				closesAtInMinutes <= opensAtInMinutes ||
 				(closesAtInMinutes - opensAtInMinutes) % 60 !== 0)
 		) {
+			setTab('availability')
 			setMessage('Choose at least one day and a valid opening interval made of whole hours.')
 			return
 		}
 
 		if ((!court || imageChanged) && !coverId) {
+			setTab('photos')
 			setMessage('Upload an image and choose a cover.')
 			return
 		}
@@ -242,196 +252,169 @@ export function CourtManagementForm({
 		}
 	}
 
+	async function continueToNextTab() {
+		setMessage('')
+		if (tab === 'details') {
+			if (
+				await trigger(['name', 'address', 'latitude', 'longitude', 'price'], { shouldFocus: true })
+			)
+				setTab('photos')
+		} else if (tab === 'photos') {
+			if ((!court || imageChanged) && !coverId) {
+				setMessage('Upload an image and choose a cover before continuing.')
+				return
+			}
+			setTab('availability')
+		}
+	}
 	return (
-		<form onSubmit={handleSubmit(submit)} className="space-y-5">
-			<fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
-				<div className="space-y-2 sm:col-span-2">
-					<Label htmlFor="court-name">Name</Label>
-					<Input id="court-name" {...register('name')} />
-					{errors.name && <p role="alert">{errors.name.message}</p>}
-				</div>
-				<div className="space-y-2 sm:col-span-2">
-					<Label htmlFor="court-description">Description</Label>
-					<Input id="court-description" {...register('description')} />
-				</div>
-				<div className="space-y-2 sm:col-span-2">
-					<Label htmlFor="court-address">Address</Label>
-					<Input id="court-address" {...register('address')} />
-					{errors.address && <p role="alert">{errors.address.message}</p>}
-				</div>
-				<div className="space-y-2">
-					<Label htmlFor="court-latitude">Latitude</Label>
-					<Input
-						id="court-latitude"
-						type="number"
-						step="any"
-						{...register('latitude', { valueAsNumber: true })}
-					/>
-					{errors.latitude && <p role="alert">{errors.latitude.message}</p>}
-				</div>
-				<div className="space-y-2">
-					<Label htmlFor="court-longitude">Longitude</Label>
-					<Input
-						id="court-longitude"
-						type="number"
-						step="any"
-						{...register('longitude', { valueAsNumber: true })}
-					/>
-					{errors.longitude && <p role="alert">{errors.longitude.message}</p>}
-				</div>
-				<div className="space-y-2">
-					<Label htmlFor="court-price">Price per hour</Label>
-					<Input
-						id="court-price"
-						type="number"
-						min="0"
-						step="0.01"
-						{...register('price', { valueAsNumber: true })}
-					/>
-					{errors.price && <p role="alert">{errors.price.message}</p>}
-				</div>
-			</fieldset>
-			<fieldset disabled={busy} className="space-y-2">
-				<legend className="font-medium mb-2">Sports</legend>
-				{sports.isPending ? (
-					<p>Loading sports…</p>
-				) : sports.isError ? (
-					<QueryFeedback
-						message="Could not load sports. Existing selections will be preserved."
-						onRetry={() => void sports.refetch()}
-					/>
-				) : (
-					<div className="flex flex-wrap gap-4">
-						{sports.data?.sports.map((sport) => (
-							<Label key={sport.id}>
-								<input
-									type="checkbox"
-									checked={sportIds.includes(sport.id)}
-									onChange={(event) => {
-										setSportsChanged(true)
-										setSportIds(
-											event.target.checked
-												? [...sportIds, sport.id]
-												: sportIds.filter((id) => id !== sport.id)
-										)
-									}}
-								/>
-								{sport.name}
-							</Label>
-						))}
-					</div>
-				)}
-			</fieldset>
-			<CourtImageFields
-				images={images}
-				coverId={coverId}
-				disabled={busy}
-				onUploading={(value) => {
-					setUploading(value)
-					onBusy(value)
+		<form
+			noValidate
+			onSubmit={handleSubmit(submit, (invalid) => {
+				setTab('details')
+				const first = Object.keys(invalid)[0] as keyof CourtFormValues | undefined
+				if (first) requestAnimationFrame(() => setFocus(first))
+			})}
+			className="space-y-5"
+		>
+			<Tabs
+				value={tab}
+				onValueChange={(value) => {
+					if (!busy && (value === 'details' || value === 'photos' || value === 'availability')) {
+						setTab(value)
+						setMessage('')
+					}
 				}}
-				onChange={(next, cover) => {
-					setImages(next)
-					setCoverId(cover)
-					setImageChanged(true)
-				}}
-			/>
-			<fieldset disabled={busy} className="space-y-3">
-				<legend className="font-medium mb-2">Opening hours • São Paulo</legend>
-				{court && (
-					<>
-						<p className="text-sm text-muted-foreground">
-							{court.openingHours
-								.map(
-									(item) =>
-										`${days[item.weekDay]} ${time(item.opensAtInMinutes)}–${time(item.closesAtInMinutes)}`
-								)
-								.join(' · ') || 'No opening hours'}
-						</p>
-						<Label>
-							<input
-								type="checkbox"
-								checked={replaceHours}
-								onChange={(event) => setReplaceHours(event.target.checked)}
-							/>
-							Replace opening hours for all selected days
-						</Label>
-					</>
-				)}
-				{replaceHours && (
-					<>
-						<div className="flex flex-wrap gap-3">
-							{days.map((day, index) => (
-								<Label key={day}>
-									<input
-										type="checkbox"
-										checked={weekDays.includes(index)}
-										onChange={(event) =>
-											setWeekDays(
-												event.target.checked
-													? [...weekDays, index]
-													: weekDays.filter((value) => value !== index)
-											)
-										}
-									/>
-									{day}
-								</Label>
-							))}
-						</div>
-						<div className="grid grid-cols-2 gap-4">
-							<div className="space-y-2">
-								<Label htmlFor="court-opens">Opens at</Label>
-								<Input id="court-opens" type="time" {...register('opens')} />
-							</div>
-							<div className="space-y-2">
-								<Label htmlFor="court-closes">Closes at (24:00 allowed)</Label>
-								<Input
-									id="court-closes"
-									placeholder="22:00"
-									{...register('closes')}
-									pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00"
-								/>
-							</div>
-						</div>
-					</>
-				)}
-			</fieldset>
+			>
+				<TabsList className="grid w-full grid-cols-3 mb-4">
+					<TabsTrigger type="button" value="details" disabled={busy}>
+						Details
+					</TabsTrigger>
+					<TabsTrigger type="button" value="photos" disabled={busy}>
+						Photos
+						{images.length > 0 && (
+							<Badge variant="secondary" className="px-1.5">
+								{images.length}
+							</Badge>
+						)}
+					</TabsTrigger>
+					<TabsTrigger type="button" value="availability" disabled={busy}>
+						Availability
+					</TabsTrigger>
+				</TabsList>
+				<TabsContent value="details" forceMount hidden={tab !== 'details'}>
+					<CourtDetailsFields
+						register={register}
+						errors={errors}
+						disabled={busy}
+						sportIds={sportIds}
+						onSportsChange={(ids) => {
+							setSportIds(ids)
+							setSportsChanged(true)
+						}}
+					/>
+				</TabsContent>
+				<TabsContent value="photos" forceMount hidden={tab !== 'photos'}>
+					<CourtImageFields
+						images={images}
+						coverId={coverId}
+						disabled={busy}
+						onUploading={(value) => {
+							setUploading(value)
+							onBusy(value)
+						}}
+						onChange={(next, cover) => {
+							setImages(next)
+							setCoverId(cover)
+							setImageChanged(true)
+						}}
+					/>
+				</TabsContent>
+				<TabsContent value="availability" forceMount hidden={tab !== 'availability'}>
+					<CourtOpeningHoursFields
+						openingHours={court?.openingHours}
+						disabled={busy}
+						replaceHours={replaceHours}
+						onReplaceHours={setReplaceHours}
+						weekDays={weekDays}
+						onWeekDaysChange={setWeekDays}
+						opensInput={register('opens')}
+						closesInput={register('closes')}
+					/>
+				</TabsContent>
+			</Tabs>
 			{court && (
-				<div className="space-y-2">
-					<p className="text-sm">
-						Current status: {court.status}. Pausing or maintenance does not cancel existing
-						bookings.
-					</p>
-					<div className="flex flex-wrap gap-2">
-						{(['ONLINE', 'PAUSED', 'IN_MAINTENANCE'] as const)
-							.filter((value) => value !== court.status)
-							.map((value) => (
-								<ConfirmationDialog
-									key={value}
-									title={`Set court to ${value.toLowerCase().replaceAll('_', ' ')}?`}
-									description="Existing bookings remain unchanged. Save any detail changes separately before changing status."
-									onConfirm={() => status(value)}
-								>
-									<Button type="button" variant="outline" disabled={busy}>
-										{value === 'ONLINE' ? 'Publish' : value === 'PAUSED' ? 'Pause' : 'Maintenance'}
-									</Button>
-								</ConfirmationDialog>
-							))}
+				<>
+					<Separator />
+					<div className="space-y-3">
+						<div className="flex items-center gap-2 text-sm font-medium">
+							Court status<Badge variant="secondary">{court.status.replaceAll('_', ' ')}</Badge>
+						</div>
+						<p className="text-sm text-muted-foreground">
+							Pausing or maintenance does not cancel existing bookings. Save detail changes before
+							changing status.
+						</p>
+						<div className="flex flex-wrap gap-2">
+							{(['ONLINE', 'PAUSED', 'IN_MAINTENANCE'] as const)
+								.filter((value) => value !== court.status)
+								.map((value) => (
+									<ConfirmationDialog
+										key={value}
+										title={`Set court to ${value.toLowerCase().replaceAll('_', ' ')}?`}
+										description="Existing bookings remain unchanged. Save any detail changes separately before changing status."
+										onConfirm={() => status(value)}
+									>
+										<Button type="button" variant="outline" disabled={busy}>
+											{value === 'ONLINE'
+												? 'Publish'
+												: value === 'PAUSED'
+													? 'Pause'
+													: 'Maintenance'}
+										</Button>
+									</ConfirmationDialog>
+								))}
+						</div>
 					</div>
-				</div>
+				</>
 			)}
-			{message && (
-				<p role="alert" className="text-destructive">
-					{message}
-				</p>
-			)}
-			<div className="flex justify-end gap-2">
+			{message && <FieldError role="alert">{message}</FieldError>}
+			<div className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-popover pt-4">
 				<Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-					Close
+					Cancel
 				</Button>
-				<Button type="submit" disabled={busy}>
-					{busy ? 'Saving…' : court ? 'Save' : 'Create court'}
-				</Button>
+				<div className="flex gap-2">
+					{tab !== 'details' && (
+						<Button
+							type="button"
+							variant="outline"
+							disabled={busy}
+							onClick={() => {
+								setTab(tab === 'availability' ? 'photos' : 'details')
+								setMessage('')
+							}}
+						>
+							<ChevronLeft className="size-4" />
+							Back
+						</Button>
+					)}
+					{!court && tab !== 'availability' ? (
+						<Button type="button" disabled={busy} onClick={() => void continueToNextTab()}>
+							Continue
+							<ChevronRight className="size-4" />
+						</Button>
+					) : (
+						<Button type="submit" disabled={busy}>
+							{busy && <Loader2 className="size-4 animate-spin" />}
+							{uploading
+								? 'Uploading…'
+								: isSubmitting || changeStatus.isPending
+									? 'Saving…'
+									: court
+										? 'Save changes'
+										: 'Create court'}
+						</Button>
+					)}
+				</div>
 			</div>
 		</form>
 	)

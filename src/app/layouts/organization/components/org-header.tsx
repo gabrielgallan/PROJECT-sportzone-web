@@ -14,15 +14,15 @@ export function OrganizationHeader({ user }: { user: GetApiProfile200['user'] })
 	return (
 		<header className="border-b p-4">
 			<div className="flex items-center justify-between gap-2">
-				<div className="flex items-center gap-2">
-					<SidebarTrigger />
+				<div className="flex min-w-0 flex-1 items-center gap-2">
+					<SidebarTrigger className="shrink-0" />
 
-					<div className="hidden md:block">
-						<PageBreadcrumb />
+					<div className="hidden min-w-0 md:block">
+						<PageBreadcrumb className="overflow-x-auto whitespace-nowrap [&_[data-slot=breadcrumb-list]]:flex-nowrap [&_[data-slot=breadcrumb-item]]:shrink-0" />
 					</div>
 				</div>
 
-				<div className="flex justify-between md:justify-end w-full items-center gap-4">
+				<div className="flex shrink-0 items-center gap-4">
 					<InvitesSheet>
 						<div className="relative">
 							<Button

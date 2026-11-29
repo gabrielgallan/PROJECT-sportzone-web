@@ -34,7 +34,9 @@ export function CourtManagementModal({
 		>
 			<DialogHeader>
 				<DialogTitle>{courtId ? 'Manage court' : 'New court'}</DialogTitle>
-				<DialogDescription>Manage court details, images and opening hours.</DialogDescription>
+				<DialogDescription>
+					Add the details, photos and availability customers need to book your court.
+				</DialogDescription>
 			</DialogHeader>
 			{!isOwner ? (
 				<QueryFeedback message="Only the owner can manage courts." />

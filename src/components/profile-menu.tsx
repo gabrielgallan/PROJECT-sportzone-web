@@ -1,7 +1,8 @@
 import Cookies from "js-cookie";
 import { ChevronDown, LogOut, Settings, User as UserIcon } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { GetApiProfile200 } from "@/api/generated";
+import { queryClient } from "@/lib/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -43,6 +44,7 @@ export function ProfileMenu({
   organizationLayout = false,
 }: ProfileMenuProps) {
   const navigate = useNavigate();
+  const { slug } = useParams();
 
   const initials = user.name
     ? getInitialsFromName(user.name)
@@ -50,6 +52,7 @@ export function ProfileMenu({
 
   function handleSignOut() {
     Cookies.remove("access-token");
+    queryClient.clear();
 
     navigate("/auth/sign-in");
   }
@@ -85,14 +88,14 @@ export function ProfileMenu({
         {organizationLayout && (
           <>
             <DropdownMenuItem asChild>
-              <a href="/">
+              <a href="/discover">
                 <UserIcon className="mr-2 size-4" />
                 Customer Area
               </a>
             </DropdownMenuItem>
 
             <DropdownMenuItem asChild>
-              <a href="settings">
+              <a href={`/organizations/${slug}/settings`}>
                 <Settings className="mr-2 size-4" />
                 Profile Settings
               </a>

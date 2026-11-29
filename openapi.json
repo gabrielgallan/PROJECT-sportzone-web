@@ -3974,6 +3974,15 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "ONLINE",
+                              "PAUSED",
+                              "IN_MAINTENANCE"
+                            ]
                           }
                         },
                         "required": [
@@ -3984,7 +3993,8 @@
                           "coverUrl",
                           "pricePerHour",
                           "rating",
-                          "sports"
+                          "sports",
+                          "status"
                         ],
                         "additionalProperties": false
                       }

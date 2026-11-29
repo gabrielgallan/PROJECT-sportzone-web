@@ -39,6 +39,15 @@ export type GetApiOrganizationsOrganizationslugCourtsQueryParams = {
     status?: GetApiOrganizationsOrganizationslugCourtsQueryParamsStatusEnumKey;
 };
 
+export const dataStatusEnum2 = {
+    PENDING: "PENDING",
+    ONLINE: "ONLINE",
+    PAUSED: "PAUSED",
+    IN_MAINTENANCE: "IN_MAINTENANCE"
+} as const;
+
+export type DataStatusEnum2Key = (typeof dataStatusEnum2)[keyof typeof dataStatusEnum2];
+
 /**
  * @description Default Response
 */
@@ -88,6 +97,10 @@ export type GetApiOrganizationsOrganizationslugCourts200 = {
             */
             slug: string;
         }[];
+        /**
+         * @type string
+        */
+        status: DataStatusEnum2Key;
     }[];
     /**
      * @type object

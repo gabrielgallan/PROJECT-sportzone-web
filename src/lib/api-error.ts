@@ -1,0 +1,7 @@
+import { isAxiosError } from 'axios'
+
+export function apiErrorMessage(error: unknown, fallback: string) {
+	return isAxiosError<{ message?: string }>(error)
+		? (error.response?.data.message ?? fallback)
+		: fallback
+}

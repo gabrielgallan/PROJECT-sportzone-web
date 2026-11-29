@@ -1,24 +1,33 @@
-import * as React from 'react'
 import { addDays, format } from 'date-fns'
 import { CalendarIcon } from 'lucide-react'
-import { type DateRange } from 'react-day-picker'
+import * as React from 'react'
+import type { DateRange } from 'react-day-picker'
 
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Field } from '@/components/ui/field'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
-export function DateRangePicker() {
-	const [date, setDate] = React.useState<DateRange | undefined>({
+interface DateRangePickerProps {
+	value?: DateRange
+	onChange?: (value: DateRange | undefined) => void
+}
+
+export function DateRangePicker({ value, onChange }: DateRangePickerProps = {}) {
+	const [localDate, setLocalDate] = React.useState<DateRange | undefined>({
 		from: new Date(new Date().getFullYear(), 0, 20),
 		to: addDays(new Date(new Date().getFullYear(), 0, 20), 20),
 	})
+
+	const date = onChange ? value : localDate
+	const setDate = onChange ?? setLocalDate
 
 	return (
 		<Field className="mx-auto">
 			<Popover>
 				<PopoverTrigger asChild>
 					<Button
+						type="button"
 						variant="outline"
 						id="date-picker-range"
 						className="justify-start px-2.5 font-normal"

@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Search, X } from 'lucide-react'
+import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import z from 'zod'
@@ -31,11 +32,17 @@ export function CourtsPageFilters() {
 		},
 	})
 
+	useEffect(() => {
+		reset({ name: searchParams.get('name') ?? '', status: searchParams.get('status') ?? 'all' })
+	}, [searchParams, reset])
 	function handleFilterCourts(data: CourtsFilterFormType) {
 		setSearchParams((url) => {
-			url.set('name', data.name)
+			if (data.name.trim()) url.set('name', data.name.trim())
+			else url.delete('name')
+			url.delete('page')
 
-			url.set('status', data.status)
+			if (data.status === 'all') url.delete('status')
+			else url.set('status', data.status)
 
 			return url
 		})
@@ -44,7 +51,7 @@ export function CourtsPageFilters() {
 	function handleClearFilters() {
 		setSearchParams((url) => {
 			url.delete('name')
-
+			url.delete('page')
 			url.delete('status')
 
 			return url
@@ -55,13 +62,12 @@ export function CourtsPageFilters() {
 
 	return (
 		<form onSubmit={handleSubmit(handleFilterCourts)}>
-			<div className="flex gap-2 w-fit">
+			<div className="flex flex-wrap gap-2">
 				<InputGroup>
 					<InputGroupInput {...register('name')} placeholder="Court name..." />
 					<InputGroupAddon>
 						<Search />
 					</InputGroupAddon>
-					<InputGroupAddon align="inline-end">12 results</InputGroupAddon>
 				</InputGroup>
 
 				<Controller
@@ -74,9 +80,10 @@ export function CourtsPageFilters() {
 							</SelectTrigger>
 							<SelectContent>
 								<SelectItem value="all">All statuses</SelectItem>
-								<SelectItem value="online">Online</SelectItem>
-								<SelectItem value="pending">Pending confirmation</SelectItem>
-								<SelectItem value="maintenance">Maintenance</SelectItem>
+								<SelectItem value="ONLINE">Online</SelectItem>
+								<SelectItem value="PAUSED">Paused</SelectItem>
+								<SelectItem value="PENDING">Pending confirmation</SelectItem>
+								<SelectItem value="IN_MAINTENANCE">Maintenance</SelectItem>
 							</SelectContent>
 						</Select>
 					)}

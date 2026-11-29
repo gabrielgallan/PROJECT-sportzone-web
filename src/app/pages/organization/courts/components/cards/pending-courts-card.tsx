@@ -11,18 +11,26 @@ const chartConfig = {
 	},
 } satisfies ChartConfig
 
-export function PendingCourtsCard() {
+export function PendingCourtsCard({
+	amount,
+	total,
+	pending = 0,
+}: {
+	amount: number
+	total: number
+	pending?: number
+}) {
 	const data = {
-		name: 'Pending confirmation',
-		capacity: 5,
-		current: 5,
-		allowed: 100,
+		name: 'Paused courts',
+		capacity: total ? Math.round((amount / total) * 100) : 0,
+		current: amount,
+		allowed: total,
 		fill: color,
 	}
 
 	return (
 		<Card className="p-4">
-			<CardContent className="p-0 flex items-center space-x-4">
+			<CardContent className="p-0 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
 				<div className="relative flex items-center justify-center">
 					<ChartContainer config={chartConfig} className="h-20 w-20">
 						<RadialBarChart
@@ -53,11 +61,12 @@ export function PendingCourtsCard() {
 						<span className="text-base font-medium text-foreground">{data.capacity}%</span>
 					</div>
 				</div>
-				<div>
+				<div className="min-w-0 text-center sm:text-left">
 					<dt className="text-sm font-medium text-foreground">{data.name}</dt>
 					<dd className="text-sm text-muted-foreground">
 						{data.current} of {data.allowed} registered
 					</dd>
+					<p className="text-xs text-muted-foreground">{pending} pending publication</p>
 				</div>
 			</CardContent>
 		</Card>

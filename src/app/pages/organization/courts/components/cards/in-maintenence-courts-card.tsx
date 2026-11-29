@@ -11,18 +11,18 @@ const chartConfig = {
 	},
 } satisfies ChartConfig
 
-export function InMaintenenceCourtsCard() {
+export function InMaintenenceCourtsCard({ amount, total }: { amount: number; total: number }) {
 	const data = {
 		name: 'In maintenance',
-		capacity: 20,
-		current: 20,
-		allowed: 100,
+		capacity: total ? Math.round((amount / total) * 100) : 0,
+		current: amount,
+		allowed: total,
 		fill: color,
 	}
 
 	return (
 		<Card className="p-4">
-			<CardContent className="p-0 flex items-center space-x-4">
+			<CardContent className="p-0 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
 				<div className="relative flex items-center justify-center">
 					<ChartContainer config={chartConfig} className="h-20 w-20">
 						<RadialBarChart
@@ -53,7 +53,7 @@ export function InMaintenenceCourtsCard() {
 						<span className="text-base font-medium text-foreground">{data.capacity}%</span>
 					</div>
 				</div>
-				<div>
+				<div className="min-w-0 text-center sm:text-left">
 					<dt className="text-sm font-medium text-foreground">{data.name}</dt>
 					<dd className="text-sm text-muted-foreground">
 						{data.current} of {data.allowed} registered
